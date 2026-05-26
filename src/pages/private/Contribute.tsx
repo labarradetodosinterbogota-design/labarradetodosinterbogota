@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useSearchParams, Link, useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Alert, Button, Input, TextArea, Spinner, Select } from '../../components/atoms';
-import { DonationSection, DonationThanksCard } from '../../components/molecules';
+import { DonationSection, DonationThanksCard, FinanceInitiativesTransparencySection } from '../../components/molecules';
 import { useAuth } from '../../context/AuthContext';
 import {
   useSucceededContributions,
@@ -316,6 +316,8 @@ export const Contribute: React.FC = () => {
           <ContributionsTableBody loading={loading} contributions={contributions} />
         </div>
       </section>
+
+      <FinanceInitiativesTransparencySection showAdminLink={isAdmin} />
 
       <section className="rounded-2xl border border-dark-200 bg-white overflow-hidden">
         <header className="px-6 py-4 border-b border-dark-100 bg-dark-900/5">

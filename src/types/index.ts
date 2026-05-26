@@ -121,6 +121,56 @@ export interface FinanceExpense {
   updated_at: string;
 }
 
+export type FinanceInitiativeKind = 'recibimiento' | 'bandera' | 'otro';
+export type FinanceInitiativeStatus = 'active' | 'closed';
+
+export interface FinanceInitiative {
+  id: string;
+  title: string;
+  kind: FinanceInitiativeKind;
+  description: string | null;
+  status: FinanceInitiativeStatus;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface FinanceInitiativeInflow {
+  id: string;
+  initiative_id: string;
+  member_user_id: string | null;
+  contributor_name: string | null;
+  amount_cents: number;
+  received_at: string;
+  notes: string | null;
+  created_by: string;
+  created_at: string;
+}
+
+export interface FinanceInitiativeOutflow {
+  id: string;
+  initiative_id: string;
+  title: string;
+  description: string | null;
+  amount_cents: number;
+  spent_at: string;
+  receipt_storage_path: string | null;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface FinanceInitiativeDetail extends FinanceInitiative {
+  inflows: FinanceInitiativeInflow[];
+  outflows: FinanceInitiativeOutflow[];
+}
+
+export interface FinanceInitiativeMemberOption {
+  id: string;
+  full_name: string;
+  member_id: string | null;
+}
+
 export interface Chant {
   id: string;
   title: string;

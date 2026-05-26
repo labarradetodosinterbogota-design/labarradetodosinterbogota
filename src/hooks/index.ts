@@ -27,6 +27,14 @@ export {
   useMoveInstagramEmbed,
 } from './useHomepageInstagramEmbeds';
 export { useSucceededContributions, useFinanceExpenses, useCreateFinanceExpense } from './useFinanceTransparency';
+export {
+  useFinanceInitiativeDetails,
+  useFinanceInitiativeMemberOptions,
+  useCreateFinanceInitiative,
+  useUpdateFinanceInitiativeStatus,
+  useCreateFinanceInitiativeInflow,
+  useCreateFinanceInitiativeOutflow,
+} from './useFinanceInitiatives';
 export { useForumPosts, useForumComments, useCreateForumPost, useCreateForumComment } from './useForum';
 export { useLiveChat } from './useLiveChat';
 export {

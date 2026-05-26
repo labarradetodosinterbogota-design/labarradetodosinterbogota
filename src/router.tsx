@@ -28,6 +28,7 @@ import { AdminVoting } from './pages/admin/AdminVoting';
 import { AdminDocuments } from './pages/admin/AdminDocuments';
 import { AdminInventory } from './pages/admin/AdminInventory';
 import { AdminCalendar } from './pages/admin/AdminCalendar';
+import { AdminFinanceInitiatives } from './pages/admin/AdminFinanceInitiatives';
 
 const INACTIVE_ACCESS_MESSAGE =
   'Tu cuenta no tiene acceso al área privada. Si tu solicitud fue rechazada, contacta a un coordinador.';
@@ -272,6 +273,16 @@ export const Router: React.FC = () => {
             <AdminRoute>
               <PrivateLayout>
                 <AdminCalendar />
+              </PrivateLayout>
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/iniciativas"
+          element={
+            <AdminRoute>
+              <PrivateLayout>
+                <AdminFinanceInitiatives />
               </PrivateLayout>
             </AdminRoute>
           }
