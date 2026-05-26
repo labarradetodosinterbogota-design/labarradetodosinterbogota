@@ -1,5 +1,7 @@
-/** Coordinador principal: gestión/eliminación de integrantes; editar/eliminar iniciativas ya registradas. */
-export const PRIMARY_COORDINATOR_EMAIL = 'legionbacainterbogota@gmail.com';
+import { BAR_CONTACT_EMAIL } from './brand';
+
+/** Coordinador principal: gestión/eliminación de integrantes; editar/eliminar iniciativas. */
+export const PRIMARY_COORDINATOR_EMAIL = BAR_CONTACT_EMAIL;
 
 export function normalizePrimaryCoordinatorEmail(email: string): string {
   return email.trim().toLowerCase();
@@ -7,7 +9,7 @@ export function normalizePrimaryCoordinatorEmail(email: string): string {
 
 export function isPrimaryCoordinatorEmail(email: string | null | undefined): boolean {
   if (!email) return false;
-  return normalizePrimaryCoordinatorEmail(email) === PRIMARY_COORDINATOR_EMAIL;
+  return normalizePrimaryCoordinatorEmail(email) === normalizePrimaryCoordinatorEmail(PRIMARY_COORDINATOR_EMAIL);
 }
 
 export function isPrimaryCoordinatorUser(

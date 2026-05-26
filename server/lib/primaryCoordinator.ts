@@ -1,7 +1,7 @@
 import { getSupabaseAdmin } from './supabaseAdmin.js';
 
-/** Coordinador principal: gestión/eliminación de integrantes; editar/eliminar iniciativas ya registradas. */
-export const PRIMARY_COORDINATOR_EMAIL = 'legionbacainterbogota@gmail.com';
+/** Debe coincidir con BAR_CONTACT_EMAIL / correo en public.users del coordinador principal. */
+export const PRIMARY_COORDINATOR_EMAIL = 'legionbacatainterbogota@gmail.com';
 
 export function normalizePrimaryCoordinatorEmail(email: string): string {
   return email.trim().toLowerCase();
@@ -9,7 +9,9 @@ export function normalizePrimaryCoordinatorEmail(email: string): string {
 
 export function isPrimaryCoordinatorEmail(email: string | null | undefined): boolean {
   if (!email) return false;
-  return normalizePrimaryCoordinatorEmail(email) === PRIMARY_COORDINATOR_EMAIL;
+  return (
+    normalizePrimaryCoordinatorEmail(email) === normalizePrimaryCoordinatorEmail(PRIMARY_COORDINATOR_EMAIL)
+  );
 }
 
 export async function isPrimaryCoordinator(userId: string): Promise<boolean> {
