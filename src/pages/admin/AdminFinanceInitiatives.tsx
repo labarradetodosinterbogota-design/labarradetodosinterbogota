@@ -573,20 +573,13 @@ export const AdminFinanceInitiatives: React.FC = () => {
   const loading = initiativesQ.isLoading;
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8 py-6 px-4">
-      <div>
+    <div className="max-w-5xl mx-auto space-y-6 py-6 px-4">
+      <div className="bg-white rounded-lg border border-dark-200 p-6">
         <Link to="/admin" className="text-sm text-primary-500 hover:text-primary-600">
           ← Panel de administración
         </Link>
-        <h1 className="text-2xl font-bold text-dark-900 mt-2">Iniciativas de recaudación</h1>
-        <p className="text-dark-600 mt-1">
-          Cualquier coordinador puede registrar iniciativas, aportes y gastos. Solo el coordinador principal
-          puede editar o eliminar registros existentes. Los integrantes activos ven el detalle en{' '}
-          <Link to="/contribute" className="text-primary-500 hover:text-primary-600 font-medium">
-            Finanzas
-          </Link>
-          .
-        </p>
+        <h1 className="text-4xl font-bold text-dark-900 mt-2 mb-2">Iniciativas de recaudación</h1>
+        <p className="text-dark-600">Cualquier coordinador puede registrar iniciativas.</p>
       </div>
 
       <section className="rounded-xl border border-primary-200 bg-primary-50/40 p-6 space-y-4">
