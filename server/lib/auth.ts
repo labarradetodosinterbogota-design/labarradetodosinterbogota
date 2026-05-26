@@ -26,3 +26,5 @@ export async function isCoordinatorAdmin(userId: string): Promise<boolean> {
   if (error || !data) return false;
   return data.role === 'coordinator_admin';
 }
+
+export { isPrimaryCoordinator } from './primaryCoordinator.js';

@@ -19,6 +19,8 @@ import { GalleryAdminPanel, PendingMembersPanel, HomeInstagramEmbedsAdminPanel }
 import { useAdminDashboardStats } from '../../hooks';
 import { supabase } from '../../services/supabaseClient';
 import { formatCopFromCents } from '../../services/adminDashboardStatsClient';
+import { useAuth } from '../../context/AuthContext';
+import { isPrimaryCoordinatorUser } from '../../constants/primaryCoordinator';
 
 function AdminStatTile({
   icon: Icon,
@@ -42,6 +44,8 @@ function AdminStatTile({
 }
 
 export const AdminDashboard: React.FC = () => {
+  const { user } = useAuth();
+  const isPrimaryCoordinator = isPrimaryCoordinatorUser(user);
   const statsQuery = useAdminDashboardStats();
   const [recipientsRaw, setRecipientsRaw] = useState('');
   const [subject, setSubject] = useState('');
@@ -99,7 +103,13 @@ export const AdminDashboard: React.FC = () => {
         <p className="text-dark-600">Gestión de recursos e integrantes</p>
       </div>
 
-      <PendingMembersPanel />
+      {isPrimaryCoordinator ? (
+        <PendingMembersPanel />
+      ) : (
+        <div className="rounded-lg border border-dark-200 bg-white p-6 text-sm text-dark-600">
+          La aprobación y gestión de integrantes pendientes está reservada al coordinador principal.
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <div className="bg-white rounded-lg border border-dark-200 p-6 hover:shadow-lg transition-shadow">
@@ -174,19 +184,21 @@ export const AdminDashboard: React.FC = () => {
           </Link>
         </div>
 
-        <div className="bg-white rounded-lg border border-dark-200 p-6 hover:shadow-lg transition-shadow">
-          <Wallet className="w-10 h-10 text-primary-400 mb-3" />
-          <h3 className="font-semibold text-dark-900 mb-2">Iniciativas</h3>
-          <p className="text-sm text-dark-600 mb-4">
-            Recibimientos, banderas: aportes por integrante, gastos y facturas
-          </p>
-          <Link
-            to="/admin/iniciativas"
-            className="text-primary-400 hover:text-primary-500 text-sm font-medium inline-block"
-          >
-            Gestionar iniciativas →
-          </Link>
-        </div>
+        {isPrimaryCoordinator && (
+          <div className="bg-white rounded-lg border border-dark-200 p-6 hover:shadow-lg transition-shadow">
+            <Wallet className="w-10 h-10 text-primary-400 mb-3" />
+            <h3 className="font-semibold text-dark-900 mb-2">Iniciativas</h3>
+            <p className="text-sm text-dark-600 mb-4">
+              Recibimientos, banderas: aportes por integrante, gastos y facturas
+            </p>
+            <Link
+              to="/admin/iniciativas"
+              className="text-primary-400 hover:text-primary-500 text-sm font-medium inline-block"
+            >
+              Gestionar iniciativas →
+            </Link>
+          </div>
+        )}
       </div>
 
       <GalleryAdminPanel />

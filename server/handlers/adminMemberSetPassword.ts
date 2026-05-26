@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { z } from 'zod';
-import { getUserFromBearer, isCoordinatorAdmin } from '../lib/auth.js';
+import { getUserFromBearer, isPrimaryCoordinator } from '../lib/auth.js';
 import { json } from '../lib/http.js';
 import { parseJsonBuffer } from '../lib/parseBody.js';
 import { getSupabaseAdmin } from '../lib/supabaseAdmin.js';
@@ -26,9 +26,9 @@ export async function handleAdminMemberSetPassword(
     return;
   }
 
-  const allowed = await isCoordinatorAdmin(actor.id);
+  const allowed = await isPrimaryCoordinator(actor.id);
   if (!allowed) {
-    json(res, 403, { error: 'forbidden' });
+    json(res, 403, { error: 'forbidden', message: 'Solo el coordinador principal puede cambiar contraseñas.' });
     return;
   }
 

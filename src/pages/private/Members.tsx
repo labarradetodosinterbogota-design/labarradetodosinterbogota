@@ -3,14 +3,14 @@ import { SearchBar, MemberCard, MemberAdminManageModal } from '../../components/
 import { Spinner, Alert, Button } from '../../components/atoms';
 import { useMembers, useMemberSearch } from '../../hooks';
 import { useAuth } from '../../context/AuthContext';
-import { UserRole } from '../../types';
+import { isPrimaryCoordinatorUser } from '../../constants/primaryCoordinator';
 
 export const Members: React.FC = () => {
   const [page, setPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
   const [managingId, setManagingId] = useState<string | null>(null);
   const { user } = useAuth();
-  const isCoordinatorAdmin = user?.role === UserRole.COORDINATOR_ADMIN;
+  const canManageMembers = isPrimaryCoordinatorUser(user);
 
   const membersQuery = useMembers(page);
   const searchResult = useMemberSearch(searchQuery, page);
@@ -47,7 +47,7 @@ export const Members: React.FC = () => {
               key={member.id}
               member={member}
               actions={
-                isCoordinatorAdmin ? (
+                canManageMembers ? (
                   <Button type="button" variant="outline" size="sm" onClick={() => setManagingId(member.id)}>
                     Gestionar
                   </Button>
@@ -102,9 +102,9 @@ export const Members: React.FC = () => {
         <h1 className="text-4xl font-bold text-dark-900 mb-2">Directorio de integrantes</h1>
         <p className="text-dark-600">
           Conoce a otros integrantes de la barra
-          {isCoordinatorAdmin && (
+          {canManageMembers && (
             <span className="block mt-2 text-sm text-dark-500">
-              Como coordinador puedes gestionar integrantes con el botón «Gestionar» en cada tarjeta.
+              Como coordinador principal puedes gestionar integrantes con el botón «Gestionar» en cada tarjeta.
             </span>
           )}
         </p>

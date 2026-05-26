@@ -14,6 +14,7 @@ import { supabase } from '../../services/supabaseClient';
 import { formatCop } from '../../utils/formatCop';
 import { sanitizeGalleryFileName } from '../../utils/sanitizeGalleryFileName';
 import { BAR_OFFICIAL_NAME } from '../../constants/brand';
+import { isPrimaryCoordinatorUser } from '../../constants/primaryCoordinator';
 import type { ContributionTransparency, FinanceExpense } from '../../types';
 import { trackAppEventOnce } from '../../utils/analytics';
 
@@ -163,6 +164,7 @@ export const Contribute: React.FC = () => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const isAdmin = user?.role === 'coordinator_admin';
+  const canManageInitiatives = isPrimaryCoordinatorUser(user);
 
   const thanks = params.get('thanks') === '1';
   const canceled = params.get('canceled') === '1';
@@ -317,7 +319,7 @@ export const Contribute: React.FC = () => {
         </div>
       </section>
 
-      <FinanceInitiativesTransparencySection showAdminLink={isAdmin} />
+      <FinanceInitiativesTransparencySection showAdminLink={canManageInitiatives} />
 
       <section className="rounded-2xl border border-dark-200 bg-white overflow-hidden">
         <header className="px-6 py-4 border-b border-dark-100 bg-dark-900/5">
