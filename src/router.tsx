@@ -3,7 +3,6 @@ import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-route
 import { useAuth } from './context/AuthContext';
 import { Spinner } from './components/atoms';
 import { UserStatus } from './types';
-import { isPrimaryCoordinatorUser } from './constants/primaryCoordinator';
 
 import { PublicLayout, PrivateLayout } from './components/templates';
 
@@ -93,24 +92,6 @@ const AdminRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
   if (user?.role !== 'coordinator_admin' || user?.status !== UserStatus.ACTIVE) {
     return <Navigate to="/dashboard" replace />;
-  }
-
-  return <>{children}</>;
-};
-
-const PrimaryCoordinatorRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { user, isLoading } = useAuth();
-
-  if (isLoading) {
-    return (
-      <div className="flex justify-center items-center min-h-screen">
-        <Spinner size="lg" />
-      </div>
-    );
-  }
-
-  if (!isPrimaryCoordinatorUser(user)) {
-    return <Navigate to="/admin" replace />;
   }
 
   return <>{children}</>;
@@ -300,11 +281,9 @@ export const Router: React.FC = () => {
           path="/admin/iniciativas"
           element={
             <AdminRoute>
-              <PrimaryCoordinatorRoute>
-                <PrivateLayout>
-                  <AdminFinanceInitiatives />
-                </PrivateLayout>
-              </PrimaryCoordinatorRoute>
+              <PrivateLayout>
+                <AdminFinanceInitiatives />
+              </PrivateLayout>
             </AdminRoute>
           }
         />

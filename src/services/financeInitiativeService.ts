@@ -83,12 +83,50 @@ export const financeInitiativeService = {
     return data as FinanceInitiative;
   },
 
+  async updateInitiative(
+    initiativeId: string,
+    patch: Readonly<{
+      title: string;
+      kind: FinanceInitiativeKind;
+      description: string | null;
+      status: FinanceInitiativeStatus;
+    }>
+  ): Promise<void> {
+    const { error } = await supabase
+      .from('finance_initiatives')
+      .update({
+        title: patch.title.trim(),
+        kind: patch.kind,
+        description: patch.description?.trim() || null,
+        status: patch.status,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', initiativeId);
+
+    if (error) throw error;
+  },
+
   async updateInitiativeStatus(initiativeId: string, status: FinanceInitiativeStatus): Promise<void> {
     const { error } = await supabase
       .from('finance_initiatives')
       .update({ status, updated_at: new Date().toISOString() })
       .eq('id', initiativeId);
 
+    if (error) throw error;
+  },
+
+  async deleteInitiative(initiativeId: string): Promise<void> {
+    const { error } = await supabase.from('finance_initiatives').delete().eq('id', initiativeId);
+    if (error) throw error;
+  },
+
+  async deleteInflow(inflowId: string): Promise<void> {
+    const { error } = await supabase.from('finance_initiative_inflows').delete().eq('id', inflowId);
+    if (error) throw error;
+  },
+
+  async deleteOutflow(outflowId: string): Promise<void> {
+    const { error } = await supabase.from('finance_initiative_outflows').delete().eq('id', outflowId);
     if (error) throw error;
   },
 

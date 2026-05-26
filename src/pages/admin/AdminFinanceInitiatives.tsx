@@ -7,12 +7,17 @@ import {
   useCreateFinanceInitiative,
   useCreateFinanceInitiativeInflow,
   useCreateFinanceInitiativeOutflow,
+  useDeleteFinanceInitiative,
+  useDeleteFinanceInitiativeInflow,
+  useDeleteFinanceInitiativeOutflow,
   useFinanceInitiativeDetails,
   useFinanceInitiativeMemberOptions,
+  useUpdateFinanceInitiative,
   useUpdateFinanceInitiativeStatus,
   FINANCE_INITIATIVES_QUERY_KEY,
 } from '../../hooks/useFinanceInitiatives';
 import { useAuth } from '../../context/AuthContext';
+import { isPrimaryCoordinatorUser } from '../../constants/primaryCoordinator';
 import { financeInitiativeService } from '../../services/financeInitiativeService';
 import { FINANCE_INITIATIVE_KIND_OPTIONS, FINANCE_INITIATIVE_KIND_LABELS } from '../../constants/financeInitiatives';
 import { formatCop } from '../../utils/formatCop';
@@ -24,7 +29,7 @@ import {
   sumInitiativeInflows,
   sumInitiativeOutflows,
 } from '../../utils/financeInitiativeTotals';
-import type { FinanceInitiativeDetail, FinanceInitiativeKind } from '../../types';
+import type { FinanceInitiativeDetail, FinanceInitiativeKind, FinanceInitiativeStatus } from '../../types';
 
 function parseCopAmount(raw: string): number | null {
   const amount = Number.parseInt(raw.replace(/\D/g, ''), 10);
@@ -37,16 +42,27 @@ function InitiativeAdminPanel({
   membersById,
   memberOptions,
   createdBy,
+  canEditInitiatives,
 }: Readonly<{
   initiative: FinanceInitiativeDetail;
   membersById: ReadonlyMap<string, { id: string; full_name: string; member_id: string | null }>;
   memberOptions: { value: string; label: string }[];
   createdBy: string;
+  canEditInitiatives: boolean;
 }>) {
   const createInflow = useCreateFinanceInitiativeInflow();
   const createOutflow = useCreateFinanceInitiativeOutflow();
   const updateStatus = useUpdateFinanceInitiativeStatus();
+  const updateInitiative = useUpdateFinanceInitiative();
+  const deleteInitiative = useDeleteFinanceInitiative();
+  const deleteInflow = useDeleteFinanceInitiativeInflow();
+  const deleteOutflow = useDeleteFinanceInitiativeOutflow();
   const queryClient = useQueryClient();
+
+  const [editTitle, setEditTitle] = useState(initiative.title);
+  const [editKind, setEditKind] = useState<FinanceInitiativeKind>(initiative.kind);
+  const [editDescription, setEditDescription] = useState(initiative.description ?? '');
+  const [editStatus, setEditStatus] = useState<FinanceInitiativeStatus>(initiative.status);
 
   const [memberId, setMemberId] = useState('');
   const [externalName, setExternalName] = useState('');
@@ -66,7 +82,21 @@ function InitiativeAdminPanel({
   const received = sumInitiativeInflows(initiative.inflows);
   const spent = sumInitiativeOutflows(initiative.outflows);
   const balance = initiativeBalance(initiative);
-  const busy = createInflow.isPending || createOutflow.isPending || updateStatus.isPending;
+  const busy =
+    createInflow.isPending ||
+    createOutflow.isPending ||
+    updateStatus.isPending ||
+    updateInitiative.isPending ||
+    deleteInitiative.isPending ||
+    deleteInflow.isPending ||
+    deleteOutflow.isPending;
+
+  React.useEffect(() => {
+    setEditTitle(initiative.title);
+    setEditKind(initiative.kind);
+    setEditDescription(initiative.description ?? '');
+    setEditStatus(initiative.status);
+  }, [initiative.id, initiative.title, initiative.kind, initiative.description, initiative.status]);
 
   const handleInflow = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -162,6 +192,63 @@ function InitiativeAdminPanel({
     }
   };
 
+  const handleSaveInitiative = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPanelError(null);
+    setPanelSuccess(null);
+    if (!editTitle.trim()) {
+      setPanelError('El título es obligatorio.');
+      return;
+    }
+    try {
+      await updateInitiative.mutateAsync({
+        initiativeId: initiative.id,
+        patch: {
+          title: editTitle,
+          kind: editKind,
+          description: editDescription.trim() || null,
+          status: editStatus,
+        },
+      });
+      setPanelSuccess('Iniciativa actualizada.');
+    } catch {
+      setPanelError('No se pudo guardar los cambios de la iniciativa.');
+    }
+  };
+
+  const handleDeleteInitiative = async () => {
+    if (!globalThis.confirm('¿Eliminar esta iniciativa y todos sus aportes y gastos?')) return;
+    setPanelError(null);
+    setPanelSuccess(null);
+    try {
+      await deleteInitiative.mutateAsync(initiative.id);
+    } catch {
+      setPanelError('No se pudo eliminar la iniciativa.');
+    }
+  };
+
+  const handleDeleteInflow = async (inflowId: string) => {
+    if (!globalThis.confirm('¿Eliminar este aporte registrado?')) return;
+    setPanelError(null);
+    try {
+      await deleteInflow.mutateAsync(inflowId);
+      setPanelSuccess('Aporte eliminado.');
+    } catch {
+      setPanelError('No se pudo eliminar el aporte.');
+    }
+  };
+
+  const handleDeleteOutflow = async (outflowId: string) => {
+    if (!globalThis.confirm('¿Eliminar este gasto registrado?')) return;
+    setPanelError(null);
+    try {
+      await deleteOutflow.mutateAsync(outflowId);
+      setPanelSuccess('Gasto eliminado.');
+    } catch {
+      setPanelError('No se pudo eliminar el gasto.');
+    }
+  };
+
   return (
     <article className="rounded-xl border border-dark-200 bg-white p-6 space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -185,11 +272,52 @@ function InitiativeAdminPanel({
           <p>
             Saldo: <strong className="text-primary-600">{formatCop(balance)}</strong>
           </p>
-          <Button type="button" variant="ghost" size="sm" onClick={() => void toggleStatus()} disabled={busy}>
-            {initiative.status === 'active' ? 'Cerrar iniciativa' : 'Reabrir iniciativa'}
-          </Button>
+          {canEditInitiatives && (
+            <Button type="button" variant="ghost" size="sm" onClick={() => void toggleStatus()} disabled={busy}>
+              {initiative.status === 'active' ? 'Cerrar iniciativa' : 'Reabrir iniciativa'}
+            </Button>
+          )}
         </div>
       </div>
+
+      {canEditInitiatives && (
+        <form onSubmit={(e) => void handleSaveInitiative(e)} className="space-y-3 max-w-xl rounded-lg border border-amber-200 bg-amber-50/50 p-4">
+          <h4 className="text-sm font-semibold text-dark-800">Editar iniciativa (coordinador principal)</h4>
+          <Input label="Título" value={editTitle} onChange={(e) => setEditTitle(e.target.value)} required disabled={busy} />
+          <Select
+            label="Tipo"
+            options={FINANCE_INITIATIVE_KIND_OPTIONS}
+            value={editKind}
+            onChange={(e) => setEditKind(e.target.value as FinanceInitiativeKind)}
+            disabled={busy}
+          />
+          <TextArea
+            label="Descripción"
+            rows={2}
+            value={editDescription}
+            onChange={(e) => setEditDescription(e.target.value)}
+            disabled={busy}
+          />
+          <Select
+            label="Estado"
+            options={[
+              { value: 'active', label: 'En curso' },
+              { value: 'closed', label: 'Cerrada' },
+            ]}
+            value={editStatus}
+            onChange={(e) => setEditStatus(e.target.value as FinanceInitiativeStatus)}
+            disabled={busy}
+          />
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" variant="primary" size="sm" disabled={busy}>
+              Guardar cambios
+            </Button>
+            <Button type="button" variant="ghost" size="sm" onClick={() => void handleDeleteInitiative()} disabled={busy}>
+              Eliminar iniciativa
+            </Button>
+          </div>
+        </form>
+      )}
 
       {panelError && <Alert type="error" message={panelError} />}
       {panelSuccess && <Alert type="success" message={panelSuccess} />}
@@ -202,6 +330,7 @@ function InitiativeAdminPanel({
                 <th className="px-3 py-2 font-medium">Fecha</th>
                 <th className="px-3 py-2 font-medium">Aportante</th>
                 <th className="px-3 py-2 font-medium">Monto</th>
+                {canEditInitiatives && <th className="px-3 py-2 font-medium"> </th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-dark-100">
@@ -210,6 +339,19 @@ function InitiativeAdminPanel({
                   <td className="px-3 py-2">{new Date(row.received_at).toLocaleDateString('es-CO')}</td>
                   <td className="px-3 py-2">{inflowContributorLabel(row, membersById)}</td>
                   <td className="px-3 py-2 font-medium">{formatCop(row.amount_cents)}</td>
+                  {canEditInitiatives && (
+                    <td className="px-3 py-2">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => void handleDeleteInflow(row.id)}
+                        disabled={busy}
+                      >
+                        Eliminar
+                      </Button>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -270,6 +412,7 @@ function InitiativeAdminPanel({
                 <th className="px-3 py-2 font-medium">Concepto</th>
                 <th className="px-3 py-2 font-medium">Monto</th>
                 <th className="px-3 py-2 font-medium">Factura</th>
+                {canEditInitiatives && <th className="px-3 py-2 font-medium"> </th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-dark-100">
@@ -285,6 +428,19 @@ function InitiativeAdminPanel({
                       '—'
                     )}
                   </td>
+                  {canEditInitiatives && (
+                    <td className="px-3 py-2">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => void handleDeleteOutflow(row.id)}
+                        disabled={busy}
+                      >
+                        Eliminar
+                      </Button>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -352,6 +508,7 @@ function InitiativeAdminPanel({
 
 export const AdminFinanceInitiatives: React.FC = () => {
   const { user } = useAuth();
+  const canEditInitiatives = isPrimaryCoordinatorUser(user);
   const initiativesQ = useFinanceInitiativeDetails();
   const membersQ = useFinanceInitiativeMemberOptions();
   const createInitiative = useCreateFinanceInitiative();
@@ -409,7 +566,8 @@ export const AdminFinanceInitiatives: React.FC = () => {
         </Link>
         <h1 className="text-2xl font-bold text-dark-900 mt-2">Iniciativas de recaudación</h1>
         <p className="text-dark-600 mt-1">
-          Recibimientos, banderas y proyectos concretos. Los integrantes activos ven el detalle en{' '}
+          Cualquier coordinador puede registrar iniciativas, aportes y gastos. Solo el coordinador principal
+          puede editar o eliminar registros existentes. Los integrantes activos ven el detalle en{' '}
           <Link to="/contribute" className="text-primary-500 hover:text-primary-600 font-medium">
             Finanzas
           </Link>
@@ -468,6 +626,7 @@ export const AdminFinanceInitiatives: React.FC = () => {
             membersById={membersById}
             memberOptions={memberOptions}
             createdBy={user.id}
+            canEditInitiatives={canEditInitiatives}
           />
         ))}
     </div>

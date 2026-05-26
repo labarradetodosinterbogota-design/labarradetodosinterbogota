@@ -31,9 +31,13 @@ export {
   useFinanceInitiativeDetails,
   useFinanceInitiativeMemberOptions,
   useCreateFinanceInitiative,
+  useUpdateFinanceInitiative,
   useUpdateFinanceInitiativeStatus,
+  useDeleteFinanceInitiative,
   useCreateFinanceInitiativeInflow,
+  useDeleteFinanceInitiativeInflow,
   useCreateFinanceInitiativeOutflow,
+  useDeleteFinanceInitiativeOutflow,
 } from './useFinanceInitiatives';
 export { useForumPosts, useForumComments, useCreateForumPost, useCreateForumComment } from './useForum';
 export { useLiveChat } from './useLiveChat';

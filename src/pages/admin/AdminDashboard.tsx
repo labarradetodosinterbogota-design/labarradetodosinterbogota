@@ -184,21 +184,19 @@ export const AdminDashboard: React.FC = () => {
           </Link>
         </div>
 
-        {isPrimaryCoordinator && (
-          <div className="bg-white rounded-lg border border-dark-200 p-6 hover:shadow-lg transition-shadow">
-            <Wallet className="w-10 h-10 text-primary-400 mb-3" />
-            <h3 className="font-semibold text-dark-900 mb-2">Iniciativas</h3>
-            <p className="text-sm text-dark-600 mb-4">
-              Recibimientos, banderas: aportes por integrante, gastos y facturas
-            </p>
-            <Link
-              to="/admin/iniciativas"
-              className="text-primary-400 hover:text-primary-500 text-sm font-medium inline-block"
-            >
-              Gestionar iniciativas →
-            </Link>
-          </div>
-        )}
+        <div className="bg-white rounded-lg border border-dark-200 p-6 hover:shadow-lg transition-shadow">
+          <Wallet className="w-10 h-10 text-primary-400 mb-3" />
+          <h3 className="font-semibold text-dark-900 mb-2">Iniciativas</h3>
+          <p className="text-sm text-dark-600 mb-4">
+            Registrar recaudaciones; el coordinador principal edita o elimina registros existentes
+          </p>
+          <Link
+            to="/admin/iniciativas"
+            className="text-primary-400 hover:text-primary-500 text-sm font-medium inline-block"
+          >
+            Gestionar iniciativas →
+          </Link>
+        </div>
       </div>
 
       <GalleryAdminPanel />

@@ -1,6 +1,6 @@
 import { getSupabaseAdmin } from './supabaseAdmin.js';
 
-/** Coordinador principal: único autorizado a gestionar/eliminar integrantes y editar iniciativas financieras. */
+/** Coordinador principal: gestión/eliminación de integrantes; editar/eliminar iniciativas ya registradas. */
 export const PRIMARY_COORDINATOR_EMAIL = 'legionbacainterbogota@gmail.com';
 
 export function normalizePrimaryCoordinatorEmail(email: string): string {

@@ -41,6 +41,44 @@ export const useUpdateFinanceInitiativeStatus = () => {
   });
 };
 
+export const useUpdateFinanceInitiative = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      initiativeId,
+      patch,
+    }: {
+      initiativeId: string;
+      patch: Parameters<typeof financeInitiativeService.updateInitiative>[1];
+    }) => financeInitiativeService.updateInitiative(initiativeId, patch),
+    onSuccess: () => invalidateInitiatives(queryClient),
+  });
+};
+
+export const useDeleteFinanceInitiative = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (initiativeId: string) => financeInitiativeService.deleteInitiative(initiativeId),
+    onSuccess: () => invalidateInitiatives(queryClient),
+  });
+};
+
+export const useDeleteFinanceInitiativeInflow = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (inflowId: string) => financeInitiativeService.deleteInflow(inflowId),
+    onSuccess: () => invalidateInitiatives(queryClient),
+  });
+};
+
+export const useDeleteFinanceInitiativeOutflow = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (outflowId: string) => financeInitiativeService.deleteOutflow(outflowId),
+    onSuccess: () => invalidateInitiatives(queryClient),
+  });
+};
+
 export const useCreateFinanceInitiativeInflow = () => {
   const queryClient = useQueryClient();
   return useMutation({
