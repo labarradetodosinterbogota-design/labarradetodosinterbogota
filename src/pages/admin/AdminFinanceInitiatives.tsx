@@ -79,6 +79,9 @@ function InitiativeAdminPanel({
   const [panelError, setPanelError] = useState<string | null>(null);
   const [panelSuccess, setPanelSuccess] = useState<string | null>(null);
 
+  const isClosed = initiative.status === 'closed';
+  const canRegisterOnInitiative = !isClosed || canEditInitiatives;
+
   const received = sumInitiativeInflows(initiative.inflows);
   const spent = sumInitiativeOutflows(initiative.outflows);
   const balance = initiativeBalance(initiative);
@@ -322,6 +325,13 @@ function InitiativeAdminPanel({
       {panelError && <Alert type="error" message={panelError} />}
       {panelSuccess && <Alert type="success" message={panelSuccess} />}
 
+      {isClosed && !canEditInitiatives && (
+        <p className="text-sm text-dark-600 rounded-lg border border-dark-200 bg-dark-50 px-4 py-3">
+          Esta iniciativa está cerrada. Solo el coordinador principal puede editarla, eliminarla o agregar
+          movimientos.
+        </p>
+      )}
+
       {initiative.inflows.length > 0 && (
         <div className="overflow-x-auto rounded-lg border border-dark-100">
           <table className="w-full text-sm">
@@ -359,6 +369,7 @@ function InitiativeAdminPanel({
         </div>
       )}
 
+      {canRegisterOnInitiative && (
       <form onSubmit={(e) => void handleInflow(e)} className="grid gap-3 md:grid-cols-2 lg:grid-cols-3 max-w-4xl">
         <h4 className="md:col-span-2 lg:col-span-3 text-sm font-semibold text-dark-800">Registrar aporte recibido</h4>
         <Select
@@ -402,6 +413,7 @@ function InitiativeAdminPanel({
           </Button>
         </div>
       </form>
+      )}
 
       {initiative.outflows.length > 0 && (
         <div className="overflow-x-auto rounded-lg border border-dark-100">
@@ -448,6 +460,7 @@ function InitiativeAdminPanel({
         </div>
       )}
 
+      {canRegisterOnInitiative && (
       <form onSubmit={(e) => void handleOutflow(e)} className="space-y-3 max-w-xl">
         <h4 className="text-sm font-semibold text-dark-800">Registrar inversión / gasto</h4>
         <Input
@@ -502,6 +515,7 @@ function InitiativeAdminPanel({
           )}
         </Button>
       </form>
+      )}
     </article>
   );
 }
