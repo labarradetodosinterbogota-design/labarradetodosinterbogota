@@ -3,10 +3,12 @@ import { Link } from 'react-router-dom';
 import { Alert, Button, Input, Select, Spinner, TextArea } from '../../components/atoms';
 import {
   useCreateRaffle,
+  useDeleteRaffle,
   usePublicRaffles,
   useRaffleOrders,
   useReviewRaffleOrder,
   useSetRaffleStatus,
+  useUpdateRaffleDetails,
 } from '../../hooks/useRaffles';
 import {
   COLOMBIAN_LOTTERY_OPTIONS,
@@ -17,6 +19,150 @@ import {
 import { raffleService } from '../../services/raffleService';
 import { formatCop } from '../../utils/formatCop';
 import type { Raffle } from '../../types';
+
+function toDatetimeLocalValue(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  const tzOffsetMs = date.getTimezoneOffset() * 60 * 1000;
+  return new Date(date.getTime() - tzOffsetMs).toISOString().slice(0, 16);
+}
+
+function EditRafflePanel({
+  raffle,
+  onClose,
+}: Readonly<{ raffle: Raffle; onClose: () => void }>) {
+  const updateRaffle = useUpdateRaffleDetails();
+  const deleteRaffle = useDeleteRaffle();
+
+  const [title, setTitle] = useState(raffle.title);
+  const [description, setDescription] = useState(raffle.description ?? '');
+  const [price, setPrice] = useState(String(raffle.price_cents));
+  const [lottery, setLottery] = useState(raffle.lottery_name);
+  const [digits, setDigits] = useState(String(raffle.winning_digits));
+  const [drawAt, setDrawAt] = useState(() => toDatetimeLocalValue(raffle.draw_at));
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+
+  const busy = updateRaffle.isPending || deleteRaffle.isPending;
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setSuccess(null);
+
+    const priceCents = Number.parseInt(price.replace(/\D/g, ''), 10);
+    if (!title.trim()) {
+      setError('El título es obligatorio.');
+      return;
+    }
+    if (!Number.isFinite(priceCents) || priceCents < 1) {
+      setError('Indica un valor válido por número (COP).');
+      return;
+    }
+    if (!drawAt) {
+      setError('Indica la fecha y hora del sorteo.');
+      return;
+    }
+
+    try {
+      await updateRaffle.mutateAsync({
+        raffleId: raffle.id,
+        title: title.trim(),
+        description: description.trim() || null,
+        priceCents,
+        lotteryName: lottery,
+        winningDigits: Number.parseInt(digits, 10),
+        drawAt: new Date(drawAt).toISOString(),
+      });
+      setSuccess('Sorteo actualizado.');
+    } catch {
+      setError('No se pudo guardar los cambios.');
+    }
+  };
+
+  const handleDelete = async () => {
+    if (
+      !globalThis.confirm(
+        '¿Eliminar este sorteo? Se borrarán números, solicitudes y comprobantes asociados. Esta acción no se puede deshacer.'
+      )
+    ) {
+      return;
+    }
+    setError(null);
+    setSuccess(null);
+    try {
+      await deleteRaffle.mutateAsync(raffle.id);
+      onClose();
+    } catch {
+      setError('No se pudo eliminar el sorteo.');
+    }
+  };
+
+  return (
+    <form
+      onSubmit={(e) => void handleSave(e)}
+      className="space-y-3 border-t border-amber-200 bg-amber-50/40 rounded-lg p-4 mt-2"
+    >
+      <h4 className="text-sm font-semibold text-dark-800">
+        Editar sorteo (solo coordinación)
+      </h4>
+      <p className="text-xs text-dark-500">
+        Cantidad de números: {raffle.total_numbers} (no editable para no afectar reservas ya hechas).
+      </p>
+      {error && <Alert type="error" message={error} />}
+      {success && <Alert type="success" message={success} />}
+      <Input label="Título" value={title} onChange={(e) => setTitle(e.target.value)} required disabled={busy} />
+      <TextArea
+        label="Descripción"
+        rows={2}
+        value={description}
+        onChange={(e) => setDescription(e.target.value)}
+        disabled={busy}
+      />
+      <Input
+        label="Valor por número (COP)"
+        inputMode="numeric"
+        value={price}
+        onChange={(e) => setPrice(e.target.value)}
+        required
+        disabled={busy}
+      />
+      <Select
+        label="Lotería local"
+        options={[...COLOMBIAN_LOTTERY_OPTIONS]}
+        value={lottery}
+        onChange={(e) => setLottery(e.target.value)}
+        disabled={busy}
+      />
+      <Select
+        label="Dígitos ganadores"
+        options={[...RAFFLE_WINNING_DIGITS_OPTIONS]}
+        value={digits}
+        onChange={(e) => setDigits(e.target.value)}
+        disabled={busy}
+      />
+      <Input
+        label="Fecha y hora en que juega"
+        type="datetime-local"
+        value={drawAt}
+        onChange={(e) => setDrawAt(e.target.value)}
+        required
+        disabled={busy}
+      />
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" variant="primary" size="sm" disabled={busy}>
+          {updateRaffle.isPending ? 'Guardando…' : 'Guardar cambios'}
+        </Button>
+        <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={onClose}>
+          Cancelar
+        </Button>
+        <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => void handleDelete()}>
+          {deleteRaffle.isPending ? 'Eliminando…' : 'Eliminar sorteo'}
+        </Button>
+      </div>
+    </form>
+  );
+}
 
 function OrdersPanel({ raffle }: Readonly<{ raffle: Raffle }>) {
   const ordersQ = useRaffleOrders(raffle.id, true);
@@ -131,6 +277,7 @@ export const AdminRaffles: React.FC = () => {
   const [formError, setFormError] = useState<string | null>(null);
   const [formSuccess, setFormSuccess] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -180,8 +327,8 @@ export const AdminRaffles: React.FC = () => {
         </Link>
         <h1 className="text-4xl font-bold text-dark-900 mt-2 mb-2">Sorteos</h1>
         <p className="text-dark-600">
-          Programa sorteos con loterías locales de Colombia. El público elige números y sube el pago; tú
-          verificas y reservas.
+          Programa, edita o elimina sorteos (solo coordinación). El público y los integrantes normales solo
+          ven la página de Sorteos para elegir números; no pueden editar ni borrar.
         </p>
       </div>
 
@@ -301,12 +448,29 @@ export const AdminRaffles: React.FC = () => {
                   type="button"
                   variant="secondary"
                   size="sm"
-                  onClick={() => setExpandedId((id) => (id === raffle.id ? null : raffle.id))}
+                  onClick={() => {
+                    setEditingId((id) => (id === raffle.id ? null : raffle.id));
+                    setExpandedId(null);
+                  }}
+                >
+                  {editingId === raffle.id ? 'Cerrar edición' : 'Editar / eliminar'}
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    setExpandedId((id) => (id === raffle.id ? null : raffle.id));
+                    setEditingId(null);
+                  }}
                 >
                   {expandedId === raffle.id ? 'Ocultar pagos' : 'Verificar pagos'}
                 </Button>
               </div>
             </div>
+            {editingId === raffle.id && (
+              <EditRafflePanel raffle={raffle} onClose={() => setEditingId(null)} />
+            )}
             {expandedId === raffle.id && <OrdersPanel raffle={raffle} />}
           </article>
         ))}

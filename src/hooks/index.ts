@@ -46,6 +46,8 @@ export {
   useRaffleOrders,
   useCreateRaffle,
   useSetRaffleStatus,
+  useUpdateRaffleDetails,
+  useDeleteRaffle,
   useSubmitRaffleOrder,
   useReviewRaffleOrder,
 } from './useRaffles';

@@ -70,6 +70,34 @@ export const raffleService = {
     if (error) throw error;
   },
 
+  async updateRaffleDetails(input: Readonly<{
+    raffleId: string;
+    title: string;
+    description: string | null;
+    priceCents: number;
+    lotteryName: string;
+    winningDigits: number;
+    drawAt: string;
+  }>): Promise<void> {
+    const { error } = await supabase.rpc('update_raffle_details', {
+      p_raffle_id: input.raffleId,
+      p_title: input.title,
+      p_description: input.description,
+      p_price_cents: input.priceCents,
+      p_lottery_name: input.lotteryName,
+      p_winning_digits: input.winningDigits,
+      p_draw_at: input.drawAt,
+    });
+    if (error) throw error;
+  },
+
+  async deleteRaffle(raffleId: string): Promise<void> {
+    const { error } = await supabase.rpc('delete_raffle', {
+      p_raffle_id: raffleId,
+    });
+    if (error) throw error;
+  },
+
   async uploadPaymentProof(raffleId: string, file: File): Promise<string> {
     const safeName = sanitizeGalleryFileName(file.name);
     const stamp = Date.now();

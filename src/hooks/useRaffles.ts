@@ -60,6 +60,22 @@ export function useSetRaffleStatus() {
   });
 }
 
+export function useUpdateRaffleDetails() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: raffleService.updateRaffleDetails,
+    onSuccess: (_data, vars) => invalidateRaffle(queryClient, vars.raffleId),
+  });
+}
+
+export function useDeleteRaffle() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (raffleId: string) => raffleService.deleteRaffle(raffleId),
+    onSuccess: () => invalidateRaffle(queryClient),
+  });
+}
+
 export function useSubmitRaffleOrder() {
   const queryClient = useQueryClient();
   return useMutation({
