@@ -8,22 +8,21 @@ import {
   BAR_OFFICIAL_INSTAGRAM_FEATURED_REEL_URL,
   BAR_OFFICIAL_INSTAGRAM_URL,
 } from '../../constants/brand';
-import { buildInstagramEmbedSrc } from '../../utils/instagramEmbedUrl';
+import { buildInstagramPermalink } from '../../utils/instagramEmbedUrl';
 
 type ResolvedPublicEmbed = {
   id: string;
   title: string | null;
   permalink: string;
-  src: string;
 };
 
 function mapRowsToEmbeds(
   rows: ReadonlyArray<{ id: string; title: string | null; permalink: string }>
 ): ResolvedPublicEmbed[] {
   return rows.flatMap((row) => {
-    const src = buildInstagramEmbedSrc(row.permalink);
-    if (!src) return [];
-    return [{ id: row.id, title: row.title, permalink: row.permalink, src }];
+    const permalink = buildInstagramPermalink(row.permalink);
+    if (!permalink) return [];
+    return [{ id: row.id, title: row.title, permalink }];
   });
 }
 
@@ -33,18 +32,17 @@ function resolveProfileUrl(stored: string | null | undefined): string {
 }
 
 function featuredOfficialEmbed(): ResolvedPublicEmbed | null {
-  const src = buildInstagramEmbedSrc(BAR_OFFICIAL_INSTAGRAM_FEATURED_REEL_URL);
-  if (!src) return null;
+  const permalink = buildInstagramPermalink(BAR_OFFICIAL_INSTAGRAM_FEATURED_REEL_URL);
+  if (!permalink) return null;
   return {
     id: 'official-featured-reel',
     title: 'Video fijado · Instagram oficial',
-    permalink: BAR_OFFICIAL_INSTAGRAM_FEATURED_REEL_URL,
-    src,
+    permalink,
   };
 }
 
-function shortcodeFromEmbedSrc(src: string): string | null {
-  const match = src.match(/\/(p|reel|tv)\/([^/]+)\/embed$/);
+function shortcodeFromPermalink(permalink: string): string | null {
+  const match = permalink.match(/\/(p|reel|tv)\/([^/]+)\/?$/);
   return match?.[2] ?? null;
 }
 
@@ -56,8 +54,10 @@ function mergeWithFeatured(fromDb: ResolvedPublicEmbed[]): ResolvedPublicEmbed[]
     return [featured];
   }
 
-  const featuredCode = shortcodeFromEmbedSrc(featured.src);
-  const alreadyPresent = fromDb.some((item) => shortcodeFromEmbedSrc(item.src) === featuredCode);
+  const featuredCode = shortcodeFromPermalink(featured.permalink);
+  const alreadyPresent = fromDb.some(
+    (item) => shortcodeFromPermalink(item.permalink) === featuredCode
+  );
   if (alreadyPresent) {
     return fromDb;
   }
@@ -130,8 +130,9 @@ export const HomeInstagramEmbedsSection: React.FC = () => {
               ) : null}
               <div className="bg-white">
                 <LazyInstagramEmbed
-                  src={item.src}
+                  permalink={item.permalink}
                   title={item.title ?? 'Publicación de Instagram de la barra'}
+                  priority={item.id === 'official-featured-reel' || items.length === 1}
                 />
               </div>
             </div>

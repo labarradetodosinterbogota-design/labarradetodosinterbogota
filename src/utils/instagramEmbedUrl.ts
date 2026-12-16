@@ -1,12 +1,8 @@
 /**
- * Convierte un enlace público de post, reel o TV de Instagram en la URL de embed oficial.
- * Acepta:
- * - https://www.instagram.com/reel/{id}/
- * - https://www.instagram.com/p/{id}/
- * - https://www.instagram.com/{usuario}/reel/{id}/
- * - https://www.instagram.com/{usuario}/p/{id}/
+ * Normaliza un enlace público de Instagram (post, reel o TV) al permalink canónico.
+ * Acepta rutas con o sin nombre de usuario.
  */
-export function buildInstagramEmbedSrc(permalink: string): string | null {
+export function buildInstagramPermalink(permalink: string): string | null {
   const trimmed = permalink.trim();
   if (!trimmed) return null;
   try {
@@ -22,8 +18,17 @@ export function buildInstagramEmbedSrc(permalink: string): string | null {
     }
     const kind = match[1];
     const shortcode = match[2];
-    return `https://www.instagram.com/${kind}/${shortcode}/embed`;
+    return `https://www.instagram.com/${kind}/${shortcode}/`;
   } catch {
     return null;
   }
+}
+
+/**
+ * Convierte un enlace público de post, reel o TV de Instagram en la URL de embed oficial.
+ */
+export function buildInstagramEmbedSrc(permalink: string): string | null {
+  const canonical = buildInstagramPermalink(permalink);
+  if (!canonical) return null;
+  return `${canonical}embed`;
 }

@@ -1,22 +1,35 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { buildInstagramPermalink } from '../../utils/instagramEmbedUrl';
 
-const IFRAME_HEIGHT_PX = 620;
+/** Altura suficiente para el player de Reels dentro del iframe oficial. */
+const EMBED_HEIGHT_PX = 780;
 
 interface LazyInstagramEmbedProps {
-  src: string;
+  /** Permalink o URL de reel/post (también acepta /usuario/reel/…). */
+  permalink: string;
   title: string;
   className?: string;
+  /** Si true, monta el reproductor de inmediato (video destacado). */
+  priority?: boolean;
 }
 
 /**
- * Carga el iframe del embed solo cuando el bloque entra (o está cerca) del viewport.
- * Evita inicializar los scripts de Instagram hasta que haga falta, mejorando el scroll.
+ * Iframe oficial de Instagram: el reel se reproduce dentro de la página al pulsar play.
  */
-export const LazyInstagramEmbed: React.FC<LazyInstagramEmbedProps> = ({ src, title, className }) => {
+export const LazyInstagramEmbed: React.FC<LazyInstagramEmbedProps> = ({
+  permalink,
+  title,
+  className,
+  priority = false,
+}) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [shouldLoad, setShouldLoad] = useState(false);
+  const [shouldLoad, setShouldLoad] = useState(priority);
+  const canonicalPermalink = buildInstagramPermalink(permalink);
+  const embedSrc = canonicalPermalink ? `${canonicalPermalink}embed/captioned/` : null;
 
   useEffect(() => {
+    if (priority || shouldLoad) return;
+
     const globalWindow = globalThis.window;
     if (!globalWindow) return;
 
@@ -35,35 +48,45 @@ export const LazyInstagramEmbed: React.FC<LazyInstagramEmbedProps> = ({ src, tit
           setShouldLoad(true);
         }
       },
-      { root: null, rootMargin: '320px 0px', threshold: 0 }
+      { root: null, rootMargin: '480px 0px', threshold: 0 }
     );
 
     observer.observe(el);
     return () => {
       observer.disconnect();
     };
-  }, []);
+  }, [priority, shouldLoad]);
+
+  if (!embedSrc) {
+    return (
+      <div className={`p-6 text-center text-sm text-dark-500 ${className ?? ''}`.trim()}>
+        Enlace de Instagram no válido.
+      </div>
+    );
+  }
 
   return (
     <div
       ref={containerRef}
-      className={className}
-      style={{ minHeight: IFRAME_HEIGHT_PX }}
+      className={`w-full overflow-hidden bg-white ${className ?? ''}`.trim()}
+      style={{ minHeight: EMBED_HEIGHT_PX }}
     >
       {shouldLoad ? (
         <iframe
-          src={src}
           title={title}
-          className="block w-full border-0"
-          height={IFRAME_HEIGHT_PX}
-          allow="encrypted-media; autoplay; clipboard-write; fullscreen"
+          src={embedSrc}
+          className="mx-auto block w-full max-w-[540px] border-0"
+          width="100%"
+          height={EMBED_HEIGHT_PX}
+          allow="autoplay; encrypted-media; picture-in-picture; clipboard-write; fullscreen; web-share"
           allowFullScreen
-          loading="lazy"
-          referrerPolicy="strict-origin-when-cross-origin"
+          loading={priority ? 'eager' : 'lazy'}
+          referrerPolicy="origin-when-cross-origin"
         />
       ) : (
         <div
-          className="flex min-h-[620px] w-full items-center justify-center rounded-b-xl bg-gradient-to-b from-dark-100 to-white"
+          className="flex w-full items-center justify-center bg-gradient-to-b from-dark-100 to-white"
+          style={{ minHeight: EMBED_HEIGHT_PX }}
           aria-hidden
         >
           <div className="h-10 w-10 rounded-full bg-dark-200" />
