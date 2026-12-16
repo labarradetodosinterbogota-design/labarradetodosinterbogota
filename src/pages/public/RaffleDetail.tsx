@@ -179,6 +179,10 @@ export const RaffleDetail: React.FC = () => {
       {isOpen && (
         <section className="bg-white rounded-lg border border-dark-200 p-6 space-y-4 max-w-xl">
           <h2 className="text-lg font-semibold text-dark-900">Reservar con comprobante</h2>
+          <p className="text-sm text-dark-600 rounded-lg border border-primary-200 bg-primary-50 px-3 py-2">
+            Debes subir el comprobante del pago por Nequi al número{' '}
+            <strong className="text-dark-900">3133867136</strong>.
+          </p>
           <p className="text-sm text-dark-600">
             Seleccionados: <strong>{selected.length}</strong>
             {selected.length > 0 && (
