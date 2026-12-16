@@ -338,3 +338,49 @@ export interface HomepageInstagramEmbedRow {
   created_at: string;
   updated_at: string;
 }
+
+export type RaffleStatus = 'open' | 'closed' | 'drawn';
+export type RaffleNumberStatus = 'available' | 'pending' | 'reserved';
+export type RaffleOrderStatus = 'pending_verification' | 'reserved' | 'rejected';
+
+export interface Raffle {
+  id: string;
+  title: string;
+  description: string | null;
+  total_numbers: number;
+  price_cents: number;
+  lottery_name: string;
+  winning_digits: 2 | 3 | 4;
+  draw_at: string;
+  status: RaffleStatus;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface RaffleNumber {
+  id: string;
+  raffle_id: string;
+  number_value: number;
+  status: RaffleNumberStatus;
+}
+
+export interface RaffleOrder {
+  id: string;
+  raffle_id: string;
+  buyer_name: string;
+  buyer_email: string;
+  buyer_phone: string | null;
+  user_id: string | null;
+  payment_storage_path: string | null;
+  status: RaffleOrderStatus;
+  review_note: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface RaffleOrderWithNumbers extends RaffleOrder {
+  number_values: number[];
+}

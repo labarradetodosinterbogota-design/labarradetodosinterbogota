@@ -11,6 +11,8 @@ import { ChantsLibrary } from './pages/public/ChantsLibrary';
 import { Calendar } from './pages/public/Calendar';
 import { History } from './pages/public/History';
 import { Donations } from './pages/public/Donations';
+import { Raffles } from './pages/public/Raffles';
+import { RaffleDetail } from './pages/public/RaffleDetail';
 import { Login } from './pages/auth/Login';
 import { Register } from './pages/auth/Register';
 import { PendingApproval } from './pages/auth/PendingApproval';
@@ -29,6 +31,7 @@ import { AdminDocuments } from './pages/admin/AdminDocuments';
 import { AdminInventory } from './pages/admin/AdminInventory';
 import { AdminCalendar } from './pages/admin/AdminCalendar';
 import { AdminFinanceInitiatives } from './pages/admin/AdminFinanceInitiatives';
+import { AdminRaffles } from './pages/admin/AdminRaffles';
 
 const INACTIVE_ACCESS_MESSAGE =
   'Tu cuenta no tiene acceso al área privada. Si tu solicitud fue rechazada, contacta a un coordinador.';
@@ -132,6 +135,8 @@ export const Router: React.FC = () => {
         <Route path="/calendar" element={<CalendarAccessRoute />} />
         <Route path="/history" element={<PublicLayout><History /></PublicLayout>} />
         <Route path="/donaciones" element={<PublicLayout><Donations /></PublicLayout>} />
+        <Route path="/sorteos" element={<PublicLayout><Raffles /></PublicLayout>} />
+        <Route path="/sorteos/:raffleId" element={<PublicLayout><RaffleDetail /></PublicLayout>} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/cuenta-pendiente" element={<PendingApproval />} />
@@ -283,6 +288,16 @@ export const Router: React.FC = () => {
             <AdminRoute>
               <PrivateLayout>
                 <AdminFinanceInitiatives />
+              </PrivateLayout>
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/sorteos"
+          element={
+            <AdminRoute>
+              <PrivateLayout>
+                <AdminRaffles />
               </PrivateLayout>
             </AdminRoute>
           }

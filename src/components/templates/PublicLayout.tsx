@@ -65,6 +65,13 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
                 Donaciones
               </Link>
               <Link
+                to="/sorteos"
+                className="text-white hover:text-primary-400 transition-colors"
+                onClick={closeMenu}
+              >
+                Sorteos
+              </Link>
+              <Link
                 to="/calendar"
                 className="text-white hover:text-primary-400 transition-colors"
                 onClick={closeMenu}
@@ -141,6 +148,11 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
                 <li>
                   <Link to="/donaciones" className="hover:text-primary-400">
                     Donaciones
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/sorteos" className="hover:text-primary-400">
+                    Sorteos
                   </Link>
                 </li>
               </ul>

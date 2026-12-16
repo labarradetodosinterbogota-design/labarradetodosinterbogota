@@ -13,6 +13,7 @@ import {
   UserPlus,
   Wallet,
   BadgeCheck,
+  Ticket,
 } from 'lucide-react';
 import { Button, Input, TextArea, Alert, Spinner } from '../../components/atoms';
 import { GalleryAdminPanel, PendingMembersPanel, HomeInstagramEmbedsAdminPanel } from '../../components/molecules';
@@ -195,6 +196,20 @@ export const AdminDashboard: React.FC = () => {
             className="text-primary-400 hover:text-primary-500 text-sm font-medium inline-block"
           >
             Gestionar iniciativas →
+          </Link>
+        </div>
+
+        <div className="bg-white rounded-lg border border-dark-200 p-6 hover:shadow-lg transition-shadow">
+          <Ticket className="w-10 h-10 text-primary-400 mb-3" />
+          <h3 className="font-semibold text-dark-900 mb-2">Sorteos</h3>
+          <p className="text-sm text-dark-600 mb-4">
+            Crear sorteos, loterías locales y verificar pagos para reservar números
+          </p>
+          <Link
+            to="/admin/sorteos"
+            className="text-primary-400 hover:text-primary-500 text-sm font-medium inline-block"
+          >
+            Gestionar sorteos →
           </Link>
         </div>
       </div>
