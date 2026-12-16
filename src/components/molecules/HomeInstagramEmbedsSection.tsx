@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Clapperboard } from 'lucide-react';
 import { Spinner } from '../atoms';
 import { LazyInstagramEmbed } from './LazyInstagramEmbed';
+import { BarOfficialSocialLinks } from './BarOfficialSocialLinks';
 import { useHomepageInstagramEmbeds, useHomepageInstagramProfile } from '../../hooks/useHomepageInstagramEmbeds';
+import { BAR_OFFICIAL_INSTAGRAM_URL } from '../../constants/brand';
 import { buildInstagramEmbedSrc } from '../../utils/instagramEmbedUrl';
 
 type ResolvedPublicEmbed = {
@@ -22,9 +24,20 @@ function mapRowsToEmbeds(
   });
 }
 
+function resolveProfileUrl(stored: string | null | undefined): string {
+  const trimmed = stored?.trim() ?? '';
+  return trimmed.length > 0 ? trimmed : BAR_OFFICIAL_INSTAGRAM_URL;
+}
+
 export const HomeInstagramEmbedsSection: React.FC = () => {
   const embedsQuery = useHomepageInstagramEmbeds();
   const profileQuery = useHomepageInstagramProfile();
+
+  const items = useMemo(
+    () => mapRowsToEmbeds(embedsQuery.data ?? []),
+    [embedsQuery.data]
+  );
+  const profileUrl = resolveProfileUrl(profileQuery.data);
 
   if (embedsQuery.isLoading || profileQuery.isLoading) {
     return (
@@ -32,18 +45,6 @@ export const HomeInstagramEmbedsSection: React.FC = () => {
         <Spinner size="lg" />
       </section>
     );
-  }
-
-  if (embedsQuery.isError) {
-    return null;
-  }
-
-  const items = mapRowsToEmbeds(embedsQuery.data ?? []);
-  const profileUrl = profileQuery.data?.trim() ?? '';
-  const showProfileLink = profileUrl.length > 0;
-
-  if (items.length === 0) {
-    return null;
   }
 
   return (
@@ -54,46 +55,55 @@ export const HomeInstagramEmbedsSection: React.FC = () => {
         </div>
         <h2 className="text-3xl font-bold text-dark-900">Instagram oficial</h2>
         <p className="mt-2 text-lg text-dark-600 max-w-2xl mx-auto">
-          Momentos recientes de la barra con el equipo: mira los videos aquí sin salir de la página.
+          {items.length > 0
+            ? 'Momentos recientes de la barra con el equipo: mira los videos aquí sin salir de la página.'
+            : 'Síguenos en redes oficiales y entérate de recibimientos, cantos y convocatorias.'}
         </p>
-        {showProfileLink && (
-          <div className="mt-4">
-            <a
-              href={profileUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center rounded-lg border border-primary-400 px-4 py-2 text-base font-medium text-primary-400 transition-colors hover:bg-primary-50"
-            >
-              Ver perfil en Instagram
-            </a>
-          </div>
-        )}
+        <div className="mt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <a
+            href={profileUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center rounded-lg border border-primary-400 px-4 py-2 text-base font-medium text-primary-500 transition-colors hover:bg-primary-50"
+          >
+            Ver perfil en Instagram
+          </a>
+          <BarOfficialSocialLinks variant="onLight" className="justify-center" />
+        </div>
       </div>
 
-      <div
-        className={`mx-auto grid max-w-6xl gap-8 ${
-          items.length > 1 ? 'md:grid-cols-2' : 'grid-cols-1'
-        }`}
-      >
-        {items.map((item) => (
-          <div
-            key={item.id}
-            className="mx-auto w-full max-w-[540px] overflow-hidden rounded-xl border border-dark-200 bg-dark-50 shadow-md"
-          >
-            {item.title ? (
-              <p className="px-4 py-3 text-center text-sm font-semibold text-dark-900 border-b border-dark-100">
-                {item.title}
-              </p>
-            ) : null}
-            <div className="bg-white">
-              <LazyInstagramEmbed
-                src={item.src}
-                title={item.title ?? 'Publicación de Instagram de la barra'}
-              />
+      {embedsQuery.isError && (
+        <p className="mx-auto max-w-xl text-center text-sm text-dark-500 mb-6">
+          No se pudieron cargar los videos embebidos. Usa el enlace de Instagram de arriba.
+        </p>
+      )}
+
+      {items.length > 0 && (
+        <div
+          className={`mx-auto grid max-w-6xl gap-8 ${
+            items.length > 1 ? 'md:grid-cols-2' : 'grid-cols-1'
+          }`}
+        >
+          {items.map((item) => (
+            <div
+              key={item.id}
+              className="mx-auto w-full max-w-[540px] overflow-hidden rounded-xl border border-dark-200 bg-dark-50 shadow-md"
+            >
+              {item.title ? (
+                <p className="px-4 py-3 text-center text-sm font-semibold text-dark-900 border-b border-dark-100">
+                  {item.title}
+                </p>
+              ) : null}
+              <div className="bg-white">
+                <LazyInstagramEmbed
+                  src={item.src}
+                  title={item.title ?? 'Publicación de Instagram de la barra'}
+                />
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 };
