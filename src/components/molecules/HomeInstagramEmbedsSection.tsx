@@ -4,7 +4,10 @@ import { Spinner } from '../atoms';
 import { LazyInstagramEmbed } from './LazyInstagramEmbed';
 import { BarOfficialSocialLinks } from './BarOfficialSocialLinks';
 import { useHomepageInstagramEmbeds, useHomepageInstagramProfile } from '../../hooks/useHomepageInstagramEmbeds';
-import { BAR_OFFICIAL_INSTAGRAM_URL } from '../../constants/brand';
+import {
+  BAR_OFFICIAL_INSTAGRAM_FEATURED_REEL_URL,
+  BAR_OFFICIAL_INSTAGRAM_URL,
+} from '../../constants/brand';
 import { buildInstagramEmbedSrc } from '../../utils/instagramEmbedUrl';
 
 type ResolvedPublicEmbed = {
@@ -29,12 +32,45 @@ function resolveProfileUrl(stored: string | null | undefined): string {
   return trimmed.length > 0 ? trimmed : BAR_OFFICIAL_INSTAGRAM_URL;
 }
 
+function featuredOfficialEmbed(): ResolvedPublicEmbed | null {
+  const src = buildInstagramEmbedSrc(BAR_OFFICIAL_INSTAGRAM_FEATURED_REEL_URL);
+  if (!src) return null;
+  return {
+    id: 'official-featured-reel',
+    title: 'Video fijado · Instagram oficial',
+    permalink: BAR_OFFICIAL_INSTAGRAM_FEATURED_REEL_URL,
+    src,
+  };
+}
+
+function shortcodeFromEmbedSrc(src: string): string | null {
+  const match = src.match(/\/(p|reel|tv)\/([^/]+)\/embed$/);
+  return match?.[2] ?? null;
+}
+
+function mergeWithFeatured(fromDb: ResolvedPublicEmbed[]): ResolvedPublicEmbed[] {
+  const featured = featuredOfficialEmbed();
+  if (!featured) return fromDb;
+
+  if (fromDb.length === 0) {
+    return [featured];
+  }
+
+  const featuredCode = shortcodeFromEmbedSrc(featured.src);
+  const alreadyPresent = fromDb.some((item) => shortcodeFromEmbedSrc(item.src) === featuredCode);
+  if (alreadyPresent) {
+    return fromDb;
+  }
+
+  return [featured, ...fromDb];
+}
+
 export const HomeInstagramEmbedsSection: React.FC = () => {
   const embedsQuery = useHomepageInstagramEmbeds();
   const profileQuery = useHomepageInstagramProfile();
 
   const items = useMemo(
-    () => mapRowsToEmbeds(embedsQuery.data ?? []),
+    () => mergeWithFeatured(mapRowsToEmbeds(embedsQuery.data ?? [])),
     [embedsQuery.data]
   );
   const profileUrl = resolveProfileUrl(profileQuery.data);
@@ -55,9 +91,7 @@ export const HomeInstagramEmbedsSection: React.FC = () => {
         </div>
         <h2 className="text-3xl font-bold text-dark-900">Instagram oficial</h2>
         <p className="mt-2 text-lg text-dark-600 max-w-2xl mx-auto">
-          {items.length > 0
-            ? 'Momentos recientes de la barra con el equipo: mira los videos aquí sin salir de la página.'
-            : 'Síguenos en redes oficiales y entérate de recibimientos, cantos y convocatorias.'}
+          Momentos recientes de la barra: mira el video fijado del perfil oficial aquí sin salir de la página.
         </p>
         <div className="mt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
           <a
@@ -72,7 +106,7 @@ export const HomeInstagramEmbedsSection: React.FC = () => {
         </div>
       </div>
 
-      {embedsQuery.isError && (
+      {embedsQuery.isError && items.length === 0 && (
         <p className="mx-auto max-w-xl text-center text-sm text-dark-500 mb-6">
           No se pudieron cargar los videos embebidos. Usa el enlace de Instagram de arriba.
         </p>

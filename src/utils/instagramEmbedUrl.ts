@@ -1,6 +1,10 @@
 /**
  * Convierte un enlace público de post, reel o TV de Instagram en la URL de embed oficial.
- * Solo acepta host instagram.com / www.instagram.com.
+ * Acepta:
+ * - https://www.instagram.com/reel/{id}/
+ * - https://www.instagram.com/p/{id}/
+ * - https://www.instagram.com/{usuario}/reel/{id}/
+ * - https://www.instagram.com/{usuario}/p/{id}/
  */
 export function buildInstagramEmbedSrc(permalink: string): string | null {
   const trimmed = permalink.trim();
@@ -12,10 +16,13 @@ export function buildInstagramEmbedSrc(permalink: string): string | null {
       return null;
     }
     const path = u.pathname.replace(/\/$/, '');
-    if (!/^\/(p|reel|tv)\/[^/]+\/?$/.test(path)) {
+    const match = path.match(/\/(p|reel|tv)\/([^/]+)\/?$/);
+    if (!match) {
       return null;
     }
-    return `https://www.instagram.com${path}/embed`;
+    const kind = match[1];
+    const shortcode = match[2];
+    return `https://www.instagram.com/${kind}/${shortcode}/embed`;
   } catch {
     return null;
   }
