@@ -6,15 +6,21 @@ import { useRaffle, useRaffleNumbers, useSubmitRaffleOrder } from '../../hooks/u
 import { raffleService } from '../../services/raffleService';
 import { formatRaffleNumber } from '../../constants/colombianLotteries';
 import { formatCop } from '../../utils/formatCop';
-import type { RaffleNumberStatus } from '../../types';
+import { downloadRaffleReservationReceiptPdf } from '../../utils/raffleReceiptPdf';
+import type { RaffleNumberStatus, RaffleReservationReceipt } from '../../types';
 
-function numberCellClass(status: RaffleNumberStatus, selected: boolean): string {
+function numberCellClass(
+  status: RaffleNumberStatus,
+  selected: boolean,
+  receiptSelected: boolean
+): string {
+  if (receiptSelected) return 'bg-emerald-600 text-white border-emerald-600';
   if (selected) return 'bg-primary-500 text-white border-primary-500';
   if (status === 'available') {
     return 'bg-white text-dark-900 border-dark-200 hover:border-primary-400 hover:bg-primary-50 cursor-pointer';
   }
   if (status === 'pending') return 'bg-amber-100 text-amber-900 border-amber-200 cursor-not-allowed';
-  return 'bg-dark-100 text-dark-400 border-dark-200 cursor-not-allowed line-through';
+  return 'bg-dark-800 text-white border-dark-700 hover:bg-dark-700 cursor-pointer';
 }
 
 export const RaffleDetail: React.FC = () => {
@@ -32,6 +38,12 @@ export const RaffleDetail: React.FC = () => {
   const [formError, setFormError] = useState<string | null>(null);
   const [formSuccess, setFormSuccess] = useState<string | null>(null);
 
+  const [receiptNumber, setReceiptNumber] = useState<number | null>(null);
+  const [receiptEmail, setReceiptEmail] = useState(user?.email ?? '');
+  const [receiptPreview, setReceiptPreview] = useState<RaffleReservationReceipt | null>(null);
+  const [receiptError, setReceiptError] = useState<string | null>(null);
+  const [receiptBusy, setReceiptBusy] = useState(false);
+
   const raffle = raffleQ.data;
   const numbers = numbersQ.data ?? [];
   const isOpen = raffle?.status === 'open' && new Date(raffle.draw_at).getTime() > Date.now();
@@ -41,8 +53,17 @@ export const RaffleDetail: React.FC = () => {
     return selected.length * raffle.price_cents;
   }, [raffle, selected.length]);
 
-  const toggleNumber = (value: number, status: RaffleNumberStatus) => {
+  const handleNumberClick = (value: number, status: RaffleNumberStatus) => {
+    if (status === 'reserved') {
+      setReceiptNumber(value);
+      setReceiptPreview(null);
+      setReceiptError(null);
+      setSelected([]);
+      return;
+    }
     if (!isOpen || status !== 'available') return;
+    setReceiptNumber(null);
+    setReceiptPreview(null);
     setSelected((prev) =>
       prev.includes(value) ? prev.filter((n) => n !== value) : [...prev, value].sort((a, b) => a - b)
     );
@@ -85,6 +106,46 @@ export const RaffleDetail: React.FC = () => {
     } catch (err) {
       const message = err instanceof Error ? err.message : 'No se pudo enviar la solicitud.';
       setFormError(message);
+    }
+  };
+
+  const handleLoadReceipt = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setReceiptError(null);
+    setReceiptPreview(null);
+    if (!raffle || receiptNumber === null) return;
+    if (!receiptEmail.trim()) {
+      setReceiptError('Indica el correo con el que hiciste la reserva.');
+      return;
+    }
+
+    setReceiptBusy(true);
+    try {
+      const receipt = await raffleService.getReservationReceipt({
+        raffleId: raffle.id,
+        buyerEmail: receiptEmail.trim(),
+        numberValue: receiptNumber,
+      });
+      setReceiptPreview(receipt);
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'No se encontró una reserva verificada para esos datos.';
+      setReceiptError(message);
+    } finally {
+      setReceiptBusy(false);
+    }
+  };
+
+  const handleDownloadReceipt = async () => {
+    if (!receiptPreview) return;
+    setReceiptBusy(true);
+    setReceiptError(null);
+    try {
+      await downloadRaffleReservationReceiptPdf(receiptPreview);
+    } catch {
+      setReceiptError('No se pudo generar el PDF del comprobante.');
+    } finally {
+      setReceiptBusy(false);
     }
   };
 
@@ -141,7 +202,8 @@ export const RaffleDetail: React.FC = () => {
             <span className="h-3 w-3 rounded bg-amber-100 border border-amber-200" /> En verificación
           </span>
           <span className="inline-flex items-center gap-1">
-            <span className="h-3 w-3 rounded bg-dark-100 border border-dark-200" /> Reservado
+            <span className="h-3 w-3 rounded bg-dark-800 border border-dark-700" /> Reservado (tocar para
+            comprobante)
           </span>
           <span className="inline-flex items-center gap-1">
             <span className="h-3 w-3 rounded bg-primary-500" /> Tu selección
@@ -151,23 +213,30 @@ export const RaffleDetail: React.FC = () => {
 
       <section className="bg-white rounded-lg border border-dark-200 p-4 sm:p-6">
         <h2 className="text-lg font-semibold text-dark-900 mb-4">Elige tus números</h2>
+        <p className="text-sm text-dark-500 mb-4">
+          Si tu número ya está reservado y verificado, selecciónalo para descargar tu comprobante oficial.
+        </p>
         <div
           className="grid gap-1.5"
           style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(2.75rem, 1fr))' }}
         >
           {numbers.map((num) => {
             const isSelected = selected.includes(num.number_value);
+            const isReceipt = receiptNumber === num.number_value;
+            const canClick =
+              num.status === 'reserved' || (isOpen && num.status === 'available');
             return (
               <button
                 key={num.id}
                 type="button"
-                disabled={!isOpen || num.status !== 'available'}
-                onClick={() => toggleNumber(num.number_value, num.status)}
+                disabled={!canClick}
+                onClick={() => handleNumberClick(num.number_value, num.status)}
                 className={`rounded border text-xs font-semibold py-2 transition-colors ${numberCellClass(
                   num.status,
-                  isSelected
+                  isSelected,
+                  isReceipt
                 )}`}
-                aria-pressed={isSelected}
+                aria-pressed={isSelected || isReceipt}
               >
                 {formatRaffleNumber(num.number_value, raffle.total_numbers)}
               </button>
@@ -175,6 +244,100 @@ export const RaffleDetail: React.FC = () => {
           })}
         </div>
       </section>
+
+      {receiptNumber !== null && (
+        <section className="bg-white rounded-lg border border-emerald-200 p-6 space-y-4 max-w-xl">
+          <h2 className="text-lg font-semibold text-dark-900">Comprobante de reserva</h2>
+          <p className="text-sm text-dark-600">
+            Número{' '}
+            <strong>{formatRaffleNumber(receiptNumber, raffle.total_numbers)}</strong>. Confirma el correo
+            con el que reservaste. El nombre y los datos del titular salen del registro verificado y no se
+            pueden editar aquí.
+          </p>
+          {receiptError && <Alert type="error" message={receiptError} />}
+          <form onSubmit={(e) => void handleLoadReceipt(e)} className="space-y-4">
+            <Input
+              label="Correo de la reserva"
+              type="email"
+              value={receiptEmail}
+              onChange={(e) => setReceiptEmail(e.target.value)}
+              required
+              disabled={receiptBusy}
+            />
+            <div className="flex flex-wrap gap-2">
+              <Button type="submit" variant="primary" size="sm" disabled={receiptBusy}>
+                {receiptBusy && !receiptPreview ? 'Consultando…' : 'Verificar y mostrar datos'}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={receiptBusy}
+                onClick={() => {
+                  setReceiptNumber(null);
+                  setReceiptPreview(null);
+                  setReceiptError(null);
+                }}
+              >
+                Cancelar
+              </Button>
+            </div>
+          </form>
+
+          {receiptPreview && (
+            <div className="rounded-lg border border-dark-200 bg-dark-50/50 p-4 space-y-2 text-sm text-dark-800">
+              <p>
+                <span className="text-dark-500">Titular: </span>
+                <strong>{receiptPreview.buyer_name}</strong>
+              </p>
+              <p>
+                <span className="text-dark-500">Correo: </span>
+                {receiptPreview.buyer_email}
+              </p>
+              {receiptPreview.buyer_phone && (
+                <p>
+                  <span className="text-dark-500">Teléfono: </span>
+                  {receiptPreview.buyer_phone}
+                </p>
+              )}
+              <p>
+                <span className="text-dark-500">Números reservados: </span>
+                {receiptPreview.number_values
+                  .map((n) => formatRaffleNumber(n, raffle.total_numbers))
+                  .join(', ')}
+              </p>
+              <p>
+                <span className="text-dark-500">Lotería: </span>
+                {receiptPreview.raffle.lottery_name} · últimos {receiptPreview.raffle.winning_digits}{' '}
+                dígitos
+              </p>
+              <p>
+                <span className="text-dark-500">Fecha de juego: </span>
+                {new Date(receiptPreview.raffle.draw_at).toLocaleString('es-CO', {
+                  dateStyle: 'long',
+                  timeStyle: 'short',
+                })}
+              </p>
+              <p>
+                <span className="text-dark-500">Verificado el: </span>
+                {new Date(receiptPreview.reserved_at).toLocaleString('es-CO')}
+              </p>
+              <p className="text-xs text-dark-500 pt-1">
+                ID de reserva: {receiptPreview.order_id}
+              </p>
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                disabled={receiptBusy}
+                onClick={() => void handleDownloadReceipt()}
+              >
+                {receiptBusy ? 'Generando PDF…' : 'Descargar comprobante PDF'}
+              </Button>
+            </div>
+          )}
+        </section>
+      )}
 
       {isOpen && (
         <section className="bg-white rounded-lg border border-dark-200 p-6 space-y-4 max-w-xl">

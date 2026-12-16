@@ -5,6 +5,7 @@ import type {
   RaffleNumber,
   RaffleOrderStatus,
   RaffleOrderWithNumbers,
+  RaffleReservationReceipt,
   RaffleStatus,
 } from '../types';
 
@@ -191,6 +192,20 @@ export const raffleService = {
       .createSignedUrl(storagePath, expiresInSeconds);
     if (error || !data?.signedUrl) return null;
     return data.signedUrl;
+  },
+
+  async getReservationReceipt(input: Readonly<{
+    raffleId: string;
+    buyerEmail: string;
+    numberValue: number;
+  }>): Promise<RaffleReservationReceipt> {
+    const { data, error } = await supabase.rpc('get_raffle_reservation_receipt', {
+      p_raffle_id: input.raffleId,
+      p_buyer_email: input.buyerEmail,
+      p_number_value: input.numberValue,
+    });
+    if (error) throw error;
+    return data as RaffleReservationReceipt;
   },
 
   orderStatusLabel(status: RaffleOrderStatus): string {

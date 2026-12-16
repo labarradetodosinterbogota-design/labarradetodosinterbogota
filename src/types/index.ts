@@ -384,3 +384,26 @@ export interface RaffleOrder {
 export interface RaffleOrderWithNumbers extends RaffleOrder {
   number_values: number[];
 }
+
+/** Payload de solo lectura para PDF de reserva verificada. */
+export interface RaffleReservationReceipt {
+  order_id: string;
+  buyer_name: string;
+  buyer_email: string;
+  buyer_phone: string | null;
+  number_values: number[];
+  requested_number: number;
+  reserved_at: string;
+  created_at: string;
+  raffle: {
+    id: string;
+    title: string;
+    description: string | null;
+    total_numbers: number;
+    price_cents: number;
+    lottery_name: string;
+    winning_digits: 2 | 3 | 4;
+    draw_at: string;
+    status: RaffleStatus;
+  };
+}
