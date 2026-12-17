@@ -23,9 +23,6 @@ export const BrandFlagBanner: React.FC<BrandFlagBannerProps> = ({ className = ''
         />
       </picture>
       <div className="brand-flag-banner__veil" aria-hidden="true" />
-      <svg className="brand-flag-banner__wave" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0,22 C120,40 240,6 380,20 C520,34 640,8 780,22 C920,36 1060,10 1200,24 C1300,32 1380,38 1440,28 L1440,48 L0,48 Z" />
-      </svg>
     </figure>
   );
 };
