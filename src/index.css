@@ -77,8 +77,8 @@ body {
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    /* Compact on phones; still organic, never tall */
-    height: clamp(5.25rem, 18vw, 7.75rem);
+    /* Slightly taller so bottom flag text stays readable */
+    height: clamp(6.75rem, 22vw, 9.5rem);
     border-radius: 1.35rem 1.85rem 2.4rem 1.55rem / 1.1rem 1.45rem 2.8rem 1.9rem;
     box-shadow: 0 8px 20px rgba(36, 34, 31, 0.12);
     background-color: transparent;
@@ -89,9 +89,10 @@ body {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center 38%;
-    transform: scale(1.04);
-    transform-origin: center 42%;
+    /* Bias toward bottom so lower text is not cropped */
+    object-position: center 78%;
+    transform: scale(1.01);
+    transform-origin: center bottom;
     animation: brand-flag-drift 24s ease-in-out infinite;
   }
 
@@ -110,18 +111,18 @@ body {
   @keyframes brand-flag-drift {
     0%,
     100% {
-      transform: scale(1.04) translate3d(0, 0, 0);
+      transform: scale(1.01) translate3d(0, 0, 0);
     }
 
     50% {
-      transform: scale(1.07) translate3d(0, -1%, 0);
+      transform: scale(1.025) translate3d(0, 0.4%, 0);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .brand-flag-banner__image {
       animation: none;
-      transform: scale(1.03);
+      transform: none;
     }
   }
 }
