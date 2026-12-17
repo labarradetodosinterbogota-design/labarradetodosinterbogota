@@ -77,27 +77,33 @@ export const PrivateLayout: React.FC<PrivateLayoutProps> = ({ children }) => {
       return;
     }
 
+    const ACTIVITY_THROTTLE_MS = 15_000;
+    let lastActivityAt = 0;
+
     const onActivity = () => {
+      const now = Date.now();
+      if (now - lastActivityAt < ACTIVITY_THROTTLE_MS) return;
+      lastActivityAt = now;
       resetInactivityTimer();
     };
 
     const activityEvents: Array<keyof WindowEventMap> = [
-      'mousedown',
-      'mousemove',
+      'pointerdown',
       'keydown',
       'touchstart',
       'scroll',
     ];
+    const listenerOptions: AddEventListenerOptions = { passive: true };
 
     for (const eventName of activityEvents) {
-      globalThis.addEventListener(eventName, onActivity);
+      globalThis.addEventListener(eventName, onActivity, listenerOptions);
     }
 
     resetInactivityTimer();
 
     return () => {
       for (const eventName of activityEvents) {
-        globalThis.removeEventListener(eventName, onActivity);
+        globalThis.removeEventListener(eventName, onActivity, listenerOptions);
       }
       clearInactivityTimer();
     };

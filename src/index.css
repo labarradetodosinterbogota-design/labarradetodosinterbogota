@@ -26,13 +26,20 @@ body {
   }
 
   .app-root {
-    background-attachment: fixed;
+    /* scroll on mobile: fixed backgrounds cause costly repaints / jank */
+    background-attachment: scroll;
     background-color: var(--color-surface-app);
     background-image: var(--app-hero-overlay), url('/app-bg.png');
     background-position: center;
     background-repeat: no-repeat;
     background-size: cover;
     min-height: 100vh;
+  }
+
+  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+    .app-root {
+      background-attachment: fixed;
+    }
   }
 
   h1,
