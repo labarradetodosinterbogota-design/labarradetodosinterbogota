@@ -239,11 +239,11 @@ export const PrivateLayout: React.FC<PrivateLayoutProps> = ({ children }) => {
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto w-full px-4 pt-6">
+      <div className="max-w-7xl mx-auto w-full px-3 sm:px-4 pt-4 sm:pt-5">
         <BrandFlagBanner />
       </div>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 pb-8 pt-5 sm:pt-6">
         {children}
       </main>
 
