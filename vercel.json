@@ -30,6 +30,10 @@
       "source": "/api/admin/members/update-email",
       "destination": "/api/gateway?e=admin-member-update-email"
     },
+    {
+      "source": "/api/email/send-raffle-reservation",
+      "destination": "/api/gateway?e=send-raffle-reservation-email"
+    },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }

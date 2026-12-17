@@ -208,6 +208,42 @@ export const raffleService = {
     return data as RaffleReservationReceipt;
   },
 
+  async sendReservationEmail(input: Readonly<{ raffleId: string; numberValue: number }>): Promise<{
+    to: string;
+    numberValues: number[];
+  }> {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    if (!session?.access_token) {
+      throw new Error('Sesión no válida.');
+    }
+    const res = await fetch('/api/email/send-raffle-reservation', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${session.access_token}`,
+      },
+      body: JSON.stringify({
+        raffleId: input.raffleId,
+        numberValue: input.numberValue,
+      }),
+    });
+    const payload = (await res.json().catch(() => ({}))) as {
+      error?: string;
+      message?: string;
+      to?: string;
+      numberValues?: number[];
+    };
+    if (!res.ok) {
+      throw new Error(payload.message || payload.error || 'No se pudo enviar el correo.');
+    }
+    return {
+      to: payload.to ?? '',
+      numberValues: payload.numberValues ?? [input.numberValue],
+    };
+  },
+
   orderStatusLabel(status: RaffleOrderStatus): string {
     switch (status) {
       case 'pending_verification':

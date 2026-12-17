@@ -164,6 +164,104 @@ function EditRafflePanel({
   );
 }
 
+function SendReservationEmailPanel({ raffle }: Readonly<{ raffle: Raffle }>) {
+  const ordersQ = useRaffleOrders(raffle.id, true);
+  const [numberRaw, setNumberRaw] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+
+  const reservedOrders = useMemo(
+    () => (ordersQ.data ?? []).filter((o) => o.status === 'reserved'),
+    [ordersQ.data]
+  );
+
+  const sendForNumber = async (numberValue: number) => {
+    setError(null);
+    setSuccess(null);
+    setBusy(true);
+    try {
+      const result = await raffleService.sendReservationEmail({
+        raffleId: raffle.id,
+        numberValue,
+      });
+      setSuccess(
+        `Correo enviado a ${result.to} · números ${result.numberValues
+          .map((n) => formatRaffleNumber(n, raffle.total_numbers))
+          .join(', ')}`
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo enviar el correo.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsed = Number.parseInt(numberRaw.replace(/\D/g, ''), 10);
+    if (!Number.isFinite(parsed) || parsed < 0) {
+      setError('Indica un número de sorteo válido.');
+      return;
+    }
+    await sendForNumber(parsed);
+  };
+
+  return (
+    <div className="space-y-3 border-t border-primary-200 pt-4">
+      <h4 className="text-sm font-semibold text-dark-800">Enviar correo de reserva (solo coordinación)</h4>
+      <p className="text-xs text-dark-500">
+        Elige un número ya verificado. Se envía al correo con el que el usuario reservó, desde el correo
+        oficial del grupo (SMTP), con detalle del sorteo y escudo institucional.
+      </p>
+      {error && <Alert type="error" message={error} />}
+      {success && <Alert type="success" message={success} />}
+      <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-wrap items-end gap-2 max-w-md">
+        <Input
+          label="Número reservado"
+          inputMode="numeric"
+          value={numberRaw}
+          onChange={(e) => setNumberRaw(e.target.value)}
+          disabled={busy}
+          placeholder={raffle.total_numbers <= 100 ? '00' : '000'}
+        />
+        <Button type="submit" variant="primary" size="sm" disabled={busy}>
+          {busy ? 'Enviando…' : 'Enviar correo'}
+        </Button>
+      </form>
+      {reservedOrders.length > 0 && (
+        <div className="space-y-2">
+          <p className="text-xs font-medium text-dark-600">Reservas verificadas</p>
+          {reservedOrders.map((order) => (
+            <div
+              key={order.id}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-dark-200 bg-white px-3 py-2 text-sm"
+            >
+              <div>
+                <p className="font-medium text-dark-900">
+                  {order.buyer_name} · {order.buyer_email}
+                </p>
+                <p className="text-dark-600">
+                  {order.number_values.map((n) => formatRaffleNumber(n, raffle.total_numbers)).join(', ')}
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                disabled={busy || order.number_values.length === 0}
+                onClick={() => void sendForNumber(order.number_values[0])}
+              >
+                Enviar correo
+              </Button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function OrdersPanel({ raffle }: Readonly<{ raffle: Raffle }>) {
   const ordersQ = useRaffleOrders(raffle.id, true);
   const review = useReviewRaffleOrder();
@@ -278,6 +376,7 @@ export const AdminRaffles: React.FC = () => {
   const [formSuccess, setFormSuccess] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [emailPanelId, setEmailPanelId] = useState<string | null>(null);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -451,6 +550,7 @@ export const AdminRaffles: React.FC = () => {
                   onClick={() => {
                     setEditingId((id) => (id === raffle.id ? null : raffle.id));
                     setExpandedId(null);
+                    setEmailPanelId(null);
                   }}
                 >
                   {editingId === raffle.id ? 'Cerrar edición' : 'Editar / eliminar'}
@@ -462,9 +562,22 @@ export const AdminRaffles: React.FC = () => {
                   onClick={() => {
                     setExpandedId((id) => (id === raffle.id ? null : raffle.id));
                     setEditingId(null);
+                    setEmailPanelId(null);
                   }}
                 >
                   {expandedId === raffle.id ? 'Ocultar pagos' : 'Verificar pagos'}
+                </Button>
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="sm"
+                  onClick={() => {
+                    setEmailPanelId((id) => (id === raffle.id ? null : raffle.id));
+                    setEditingId(null);
+                    setExpandedId(null);
+                  }}
+                >
+                  {emailPanelId === raffle.id ? 'Cerrar correos' : 'Enviar correo'}
                 </Button>
               </div>
             </div>
@@ -472,6 +585,7 @@ export const AdminRaffles: React.FC = () => {
               <EditRafflePanel raffle={raffle} onClose={() => setEditingId(null)} />
             )}
             {expandedId === raffle.id && <OrdersPanel raffle={raffle} />}
+            {emailPanelId === raffle.id && <SendReservationEmailPanel raffle={raffle} />}
           </article>
         ))}
       </section>

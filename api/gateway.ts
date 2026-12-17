@@ -12,6 +12,7 @@ import { handleStripeWebhook } from '../server/handlers/stripeWebhook.js';
 import { handleAdminMemberDelete } from '../server/handlers/adminMemberDelete.js';
 import { handleAdminMemberSetPassword } from '../server/handlers/adminMemberSetPassword.js';
 import { handleAdminMemberUpdateEmail } from '../server/handlers/adminMemberUpdateEmail.js';
+import { handleSendRaffleReservationEmail } from '../server/handlers/sendRaffleReservationEmail.js';
 
 export const config = {
   api: {
@@ -79,6 +80,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
       return;
     case 'admin-member-update-email':
       await handleAdminMemberUpdateEmail(req, res, bodyBuf);
+      return;
+    case 'send-raffle-reservation-email':
+      await handleSendRaffleReservationEmail(req, res, bodyBuf);
       return;
     default:
       json(res, 404, { error: 'not_found', message: 'Unknown route' });
