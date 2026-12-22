@@ -363,6 +363,8 @@ export interface RaffleNumber {
   raffle_id: string;
   number_value: number;
   status: RaffleNumberStatus;
+  /** Pre-reserva de vendedor: visible en público, pero comprable con comprobante. */
+  pre_reserved?: boolean;
 }
 
 export interface RaffleOrder {
@@ -382,6 +384,25 @@ export interface RaffleOrder {
 }
 
 export interface RaffleOrderWithNumbers extends RaffleOrder {
+  number_values: number[];
+}
+
+export interface RaffleSellerCandidate {
+  id: string;
+  full_name: string;
+  email: string;
+  member_id: string;
+}
+
+export interface RaffleSellerAssignment {
+  id: string;
+  raffle_id: string;
+  seller_user_id: string | null;
+  seller_name: string;
+  seller_email: string;
+  seller_phone: string | null;
+  note: string | null;
+  created_at: string;
   number_values: number[];
 }
 

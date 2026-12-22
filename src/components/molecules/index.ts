@@ -17,5 +17,6 @@ export { BarOfficialSocialLinks } from './BarOfficialSocialLinks';
 export { LazyInstagramEmbed } from './LazyInstagramEmbed';
 export { DonationThanksCard } from './DonationThanksCard';
 export { DashboardWelcomeBanner } from './DashboardWelcomeBanner';
+export { RaffleSellerAssignmentPanel } from './RaffleSellerAssignmentPanel';
 export { FinanceInitiativesTransparencySection } from './FinanceInitiativesTransparencySection';
 export { FinanceInitiativeReceiptButton } from './FinanceInitiativeReceiptButton';

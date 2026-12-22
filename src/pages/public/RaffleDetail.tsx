@@ -12,10 +12,14 @@ import type { RaffleNumberStatus, RaffleReservationReceipt } from '../../types';
 function numberCellClass(
   status: RaffleNumberStatus,
   selected: boolean,
-  receiptSelected: boolean
+  receiptSelected: boolean,
+  preReserved: boolean
 ): string {
   if (receiptSelected) return 'bg-emerald-600 text-white border-emerald-600';
   if (selected) return 'bg-primary-500 text-white border-primary-500';
+  if (status === 'available' && preReserved) {
+    return 'bg-sky-100 text-sky-900 border-sky-300 hover:border-sky-500 hover:bg-sky-200 cursor-pointer';
+  }
   if (status === 'available') {
     return 'bg-white text-dark-900 border-dark-200 hover:border-primary-400 hover:bg-primary-50 cursor-pointer';
   }
@@ -199,6 +203,10 @@ export const RaffleDetail: React.FC = () => {
             <span className="h-3 w-3 rounded border border-dark-200 bg-white" /> Disponible
           </span>
           <span className="inline-flex items-center gap-1">
+            <span className="h-3 w-3 rounded bg-sky-100 border border-sky-300" /> Pre-reservado (aún
+            comprable con comprobante)
+          </span>
+          <span className="inline-flex items-center gap-1">
             <span className="h-3 w-3 rounded bg-amber-100 border border-amber-200" /> En verificación
           </span>
           <span className="inline-flex items-center gap-1">
@@ -215,6 +223,8 @@ export const RaffleDetail: React.FC = () => {
         <h2 className="text-lg font-semibold text-dark-900 mb-4">Elige tus números</h2>
         <p className="text-sm text-dark-500 mb-4">
           Si tu número ya está reservado y verificado, selecciónalo para descargar tu comprobante oficial.
+          Los números en azul claro están pre-reservados para venta; igual puedes elegirlos y
+          comprarlos si adjuntas el comprobante. Coordinación verifica el pago.
         </p>
         <div
           className="grid gap-1.5"
@@ -234,7 +244,8 @@ export const RaffleDetail: React.FC = () => {
                 className={`rounded border text-xs font-semibold py-2 transition-colors ${numberCellClass(
                   num.status,
                   isSelected,
-                  isReceipt
+                  isReceipt,
+                  Boolean(num.pre_reserved)
                 )}`}
                 aria-pressed={isSelected || isReceipt}
               >

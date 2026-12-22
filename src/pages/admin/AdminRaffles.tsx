@@ -18,6 +18,7 @@ import {
 } from '../../constants/colombianLotteries';
 import { raffleService } from '../../services/raffleService';
 import { formatCop } from '../../utils/formatCop';
+import { RaffleSellerAssignmentPanel } from '../../components/molecules/RaffleSellerAssignmentPanel';
 import type { Raffle } from '../../types';
 
 function toDatetimeLocalValue(iso: string): string {
@@ -301,6 +302,9 @@ function OrdersPanel({ raffle }: Readonly<{ raffle: Raffle }>) {
       <h4 className="text-sm font-semibold text-dark-800">
         Solicitudes pendientes ({pending.length})
       </h4>
+      <p className="text-xs text-dark-500">
+        Si el número estaba asignado a un vendedor, verificar el comprobante lo reserva para quien pagó.
+      </p>
       {panelError && <Alert type="error" message={panelError} />}
       {panelSuccess && <Alert type="success" message={panelSuccess} />}
       {ordersQ.isLoading && <Spinner size="sm" />}
@@ -377,6 +381,7 @@ export const AdminRaffles: React.FC = () => {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [emailPanelId, setEmailPanelId] = useState<string | null>(null);
+  const [assignPanelId, setAssignPanelId] = useState<string | null>(null);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -551,6 +556,7 @@ export const AdminRaffles: React.FC = () => {
                     setEditingId((id) => (id === raffle.id ? null : raffle.id));
                     setExpandedId(null);
                     setEmailPanelId(null);
+                    setAssignPanelId(null);
                   }}
                 >
                   {editingId === raffle.id ? 'Cerrar edición' : 'Editar / eliminar'}
@@ -563,9 +569,23 @@ export const AdminRaffles: React.FC = () => {
                     setExpandedId((id) => (id === raffle.id ? null : raffle.id));
                     setEditingId(null);
                     setEmailPanelId(null);
+                    setAssignPanelId(null);
                   }}
                 >
                   {expandedId === raffle.id ? 'Ocultar pagos' : 'Verificar pagos'}
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    setAssignPanelId((id) => (id === raffle.id ? null : raffle.id));
+                    setEditingId(null);
+                    setExpandedId(null);
+                    setEmailPanelId(null);
+                  }}
+                >
+                  {assignPanelId === raffle.id ? 'Cerrar asignación' : 'Asignar vendedores'}
                 </Button>
                 <Button
                   type="button"
@@ -575,6 +595,7 @@ export const AdminRaffles: React.FC = () => {
                     setEmailPanelId((id) => (id === raffle.id ? null : raffle.id));
                     setEditingId(null);
                     setExpandedId(null);
+                    setAssignPanelId(null);
                   }}
                 >
                   {emailPanelId === raffle.id ? 'Cerrar correos' : 'Enviar correo'}
@@ -585,6 +606,7 @@ export const AdminRaffles: React.FC = () => {
               <EditRafflePanel raffle={raffle} onClose={() => setEditingId(null)} />
             )}
             {expandedId === raffle.id && <OrdersPanel raffle={raffle} />}
+            {assignPanelId === raffle.id && <RaffleSellerAssignmentPanel raffle={raffle} />}
             {emailPanelId === raffle.id && <SendReservationEmailPanel raffle={raffle} />}
           </article>
         ))}

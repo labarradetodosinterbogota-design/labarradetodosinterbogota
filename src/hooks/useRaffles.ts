@@ -1,6 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { raffleService } from '../services/raffleService';
-import type { Raffle, RaffleNumber, RaffleOrderWithNumbers, RaffleStatus } from '../types';
+import type {
+  Raffle,
+  RaffleNumber,
+  RaffleOrderWithNumbers,
+  RaffleSellerAssignment,
+  RaffleSellerCandidate,
+  RaffleStatus,
+} from '../types';
 
 export const RAFFLES_QUERY_KEY = ['raffles'] as const;
 
@@ -35,11 +42,30 @@ export function useRaffleOrders(raffleId: string | undefined, enabled = true) {
   });
 }
 
+export function useRaffleSellerCandidates(enabled = true) {
+  return useQuery<RaffleSellerCandidate[]>({
+    queryKey: [...RAFFLES_QUERY_KEY, 'seller-candidates'],
+    queryFn: () => raffleService.listSellerCandidates(),
+    enabled,
+  });
+}
+
+export function useRaffleSellerAssignments(raffleId: string | undefined, enabled = true) {
+  return useQuery<RaffleSellerAssignment[]>({
+    queryKey: [...RAFFLES_QUERY_KEY, 'seller-assignments', raffleId],
+    queryFn: () => raffleService.listSellerAssignments(raffleId as string),
+    enabled: Boolean(raffleId) && enabled,
+  });
+}
+
 function invalidateRaffle(queryClient: ReturnType<typeof useQueryClient>, raffleId?: string) {
   void queryClient.invalidateQueries({ queryKey: [...RAFFLES_QUERY_KEY] });
   if (raffleId) {
     void queryClient.invalidateQueries({ queryKey: [...RAFFLES_QUERY_KEY, 'numbers', raffleId] });
     void queryClient.invalidateQueries({ queryKey: [...RAFFLES_QUERY_KEY, 'orders', raffleId] });
+    void queryClient.invalidateQueries({
+      queryKey: [...RAFFLES_QUERY_KEY, 'seller-assignments', raffleId],
+    });
   }
 }
 
@@ -93,6 +119,23 @@ export function useReviewRaffleOrder() {
       note: string | null;
       raffleId: string;
     }) => raffleService.reviewOrder(input.orderId, input.approve, input.note),
+    onSuccess: (_data, vars) => invalidateRaffle(queryClient, vars.raffleId),
+  });
+}
+
+export function useAssignRaffleNumbersToSeller() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: raffleService.assignNumbersToSeller,
+    onSuccess: (_data, vars) => invalidateRaffle(queryClient, vars.raffleId),
+  });
+}
+
+export function useReleaseRaffleSellerAssignment() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { assignmentId: string; raffleId: string }) =>
+      raffleService.releaseSellerAssignment(input.assignmentId),
     onSuccess: (_data, vars) => invalidateRaffle(queryClient, vars.raffleId),
   });
 }
