@@ -4,6 +4,7 @@ import { Ticket } from 'lucide-react';
 import { Alert, Badge, Button, Spinner } from '../../components/atoms';
 import { usePublicRaffles } from '../../hooks/useRaffles';
 import { formatCop } from '../../utils/formatCop';
+import { formatColombiaDateTime } from '../../utils/formatColombiaDateTime';
 import type { Raffle } from '../../types';
 
 function statusBadge(status: Raffle['status']): { label: string; variant: 'success' | 'secondary' | 'info' } {
@@ -49,10 +50,7 @@ export const Raffles: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {raffles.map((raffle) => {
           const badge = statusBadge(raffle.status);
-          const drawLabel = new Date(raffle.draw_at).toLocaleString('es-CO', {
-            dateStyle: 'long',
-            timeStyle: 'short',
-          });
+          const drawLabel = formatColombiaDateTime(raffle.draw_at);
           return (
             <article
               key={raffle.id}

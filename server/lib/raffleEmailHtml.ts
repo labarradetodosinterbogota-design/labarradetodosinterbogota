@@ -1,3 +1,5 @@
+import { formatColombiaDateTime as formatDateTime } from './formatColombiaDateTime.js';
+
 function escapeHtml(value: string): string {
   return value
     .replaceAll('&', '&amp;')
@@ -18,10 +20,6 @@ function formatCop(amount: number): string {
     currency: 'COP',
     maximumFractionDigits: 0,
   }).format(amount);
-}
-
-function formatDateTime(iso: string): string {
-  return new Date(iso).toLocaleString('es-CO', { dateStyle: 'long', timeStyle: 'short' });
 }
 
 export type RaffleReservationEmailPayload = {

@@ -1,11 +1,8 @@
 import { BAR_OFFICIAL_NAME } from '../constants/brand';
 import { formatRaffleNumber } from '../constants/colombianLotteries';
 import { formatCop } from './formatCop';
+import { formatColombiaDateTime as formatDateTime } from './formatColombiaDateTime';
 import type { RaffleReservationReceipt } from '../types';
-
-function formatDateTime(iso: string): string {
-  return new Date(iso).toLocaleString('es-CO', { dateStyle: 'long', timeStyle: 'short' });
-}
 
 /** Genera PDF de solo lectura con datos ya validados por el servidor. */
 export async function downloadRaffleReservationReceiptPdf(
@@ -18,7 +15,7 @@ export async function downloadRaffleReservationReceiptPdf(
     .map((n) => formatRaffleNumber(n, raffle.total_numbers))
     .join(', ');
   const requested = formatRaffleNumber(receipt.requested_number, raffle.total_numbers);
-  const issuedAt = new Date().toLocaleString('es-CO', { dateStyle: 'long', timeStyle: 'short' });
+  const issuedAt = formatDateTime(new Date().toISOString());
 
   doc.setFillColor(20, 22, 30);
   doc.rect(0, 0, 210, 36, 'F');

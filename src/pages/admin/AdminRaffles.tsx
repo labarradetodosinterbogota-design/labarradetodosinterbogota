@@ -18,6 +18,7 @@ import {
 } from '../../constants/colombianLotteries';
 import { raffleService } from '../../services/raffleService';
 import { formatCop } from '../../utils/formatCop';
+import { formatColombiaDateTime } from '../../utils/formatColombiaDateTime';
 import { RaffleSellerAssignmentPanel } from '../../components/molecules/RaffleSellerAssignmentPanel';
 import type { Raffle } from '../../types';
 
@@ -517,7 +518,7 @@ export const AdminRaffles: React.FC = () => {
                 <p className="text-sm text-dark-600">
                   {raffle.total_numbers} números · {formatCop(raffle.price_cents)} · {raffle.lottery_name} (
                   últimos {raffle.winning_digits}) ·{' '}
-                  {new Date(raffle.draw_at).toLocaleString('es-CO')} · Estado: {raffle.status}
+                  {formatColombiaDateTime(raffle.draw_at)} · Estado: {raffle.status}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">

@@ -7,6 +7,7 @@ import { raffleService } from '../../services/raffleService';
 import { formatRaffleNumber } from '../../constants/colombianLotteries';
 import { formatCop } from '../../utils/formatCop';
 import { downloadRaffleReservationReceiptPdf } from '../../utils/raffleReceiptPdf';
+import { formatColombiaDateTime } from '../../utils/formatColombiaDateTime';
 import type { RaffleNumberStatus, RaffleReservationReceipt } from '../../types';
 
 function numberCellClass(
@@ -191,7 +192,7 @@ export const RaffleDetail: React.FC = () => {
           </p>
           <p>
             <span className="text-dark-500">Fecha de juego: </span>
-            {new Date(raffle.draw_at).toLocaleString('es-CO', { dateStyle: 'long', timeStyle: 'short' })}
+            {formatColombiaDateTime(raffle.draw_at)}
           </p>
           <p>
             <span className="text-dark-500">Estado: </span>
@@ -324,10 +325,7 @@ export const RaffleDetail: React.FC = () => {
               </p>
               <p>
                 <span className="text-dark-500">Fecha de juego: </span>
-                {new Date(receiptPreview.raffle.draw_at).toLocaleString('es-CO', {
-                  dateStyle: 'long',
-                  timeStyle: 'short',
-                })}
+                {formatColombiaDateTime(receiptPreview.raffle.draw_at)}
               </p>
               <p>
                 <span className="text-dark-500">Verificado el: </span>
